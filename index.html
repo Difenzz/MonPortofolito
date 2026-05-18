@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0c0c0f;
+            --surface: #13131a;
+            --surface2: #1a1a24;
+            --border: rgba(255,255,255,0.07);
+            --border-hover: rgba(255,255,255,0.14);
+            --text: #f0f0f5;
+            --muted: #6e6e85;
+            --accent: #7c6af7;
+            --accent-soft: rgba(124,106,247,0.12);
+            --accent-hover: #9585f9;
+            --green: #34d399;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            padding: 0 1.5rem 4rem;
+        }
+
+        /* ── Header ── */
+        header {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 4rem 0 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid rgba(124,106,247,0.25);
+            padding: 4px 12px;
+            border-radius: 99px;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            display: inline-block;
+            box-shadow: 0 0 6px var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: var(--text);
+        }
+
+        header p {
+            font-size: 1rem;
+            color: var(--muted);
+            font-weight: 300;
+        }
+
+        /* ── Add panel ── */
+        .add-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            max-width: 860px;
+            margin: 0 auto 3rem;
+            transition: border-color 0.2s;
+        }
+
+        .add-panel:focus-within {
+            border-color: var(--border-hover);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .panel-header svg {
+            width: 14px; height: 14px;
+            stroke: var(--accent);
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        input, textarea {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input { flex: 1; min-width: 200px; }
+        textarea { width: 100%; resize: vertical; min-height: 72px; }
+
+        input::placeholder, textarea::placeholder { color: var(--muted); }
+
+        input:focus, textarea:focus {
+            border-color: rgba(124,106,247,0.5);
+        }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 10px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 0.65rem 1.25rem;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-add:hover { background: var(--accent-hover); }
+        .btn-add:active { transform: scale(0.98); }
+
+        .btn-add svg { width: 14px; height: 14px; stroke: #fff; }
+
+        /* ── Section label ── */
+        .section-label {
+            max-width: 860px;
+            margin: 0 auto 1.25rem;
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── Grid ── */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 1.25rem;
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.25s, transform 0.25s;
+            animation: fadeIn 0.35s ease both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+        }
+
+        .card-img-wrap {
+            position: relative;
+            overflow: hidden;
+            height: 170px;
+            background: var(--surface2);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s;
+        }
+
+        .card:hover .card-img { transform: scale(1.04); }
+
+        .card-img-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 50%, rgba(12,12,15,0.7) 100%);
+        }
+
+        .card-body {
+            padding: 1.1rem 1.25rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--text);
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.65;
+            flex: 1;
+        }
+
+        .card-footer {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-link {
+            font-size: 12px;
+            font-family: 'DM Mono', monospace;
+            color: var(--muted);
+            text-decoration: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+            transition: color 0.2s;
+        }
+
+        .card-link:hover { color: var(--accent-hover); }
+
+        .visit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid rgba(124,106,247,0.2);
+            padding: 4px 12px;
+            border-radius: 99px;
+            text-decoration: none;
+            flex-shrink: 0;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .visit-btn:hover {
+            background: rgba(124,106,247,0.22);
+            color: var(--accent-hover);
+        }
+
+        .visit-btn svg { width: 11px; height: 11px; stroke: currentColor; }
+
+        /* ── Empty state ── */
+        .empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: var(--muted);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="badge">Disponible pour de nouveaux projets</div>
+        <h1>Mon Portfolio<br>Visuel</h1>
+        <p>Découvrez mes réalisations web illustrées.</p>
+    </header>
+
+    <section class="add-panel" aria-label="Ajouter un projet">
+        <div class="panel-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nouveau projet
+        </div>
+        <div class="form-row">
+            <input type="text" id="p-title" placeholder="Nom du projet">
+            <input type="url" id="p-url" placeholder="URL du site (https://...)">
+        </div>
+        <div class="form-row">
+            <input type="url" id="p-img" placeholder="URL de l'image (https://...)">
+        </div>
+        <textarea id="p-desc" placeholder="Courte description du projet..."></textarea>
+        <button class="btn-add" onclick="addProject()">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Ajouter au portfolio
+        </button>
+    </section>
+
+    <div class="section-label">Projets</div>
+
+    <main class="grid" id="grid"></main>
+
+    <script>
+        const projects = [
+            {
+                title: "Darkroom NSI",
+                url: "https://darkroomnsi.vercel.app",
+                image: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=600&auto=format&fit=crop&q=70",
+                desc: "Un outil dédié à la NSI, lié au traitement d'images ou au développement web."
+            },
+            {
+                title: "St Pixel",
+                url: "https://st-pixel.vercel.app",
+                image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=600&auto=format&fit=crop&q=70",
+                desc: "Espace créatif orienté autour du pixel art, du design ou du gaming."
+            },
+            {
+                title: "GTA Heist Calculator",
+                url: "https://gta-heist-calculator.vercel.app",
+                image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=70",
+                desc: "Calculateur de braquages GTA pour optimiser les gains et la répartition des parts entre joueurs."
+            }
+        ];
+
+        const grid = document.getElementById('grid');
+
+        function createCard(p) {
+            const card = document.createElement('article');
+            card.className = 'card';
+            const host = p.url.replace(/^https?:\/\//, '');
+            card.innerHTML = `
+                <div class="card-img-wrap">
+                    <img class="card-img" src="${p.image}" alt="Aperçu de ${p.title}"
+                         onerror="this.closest('.card-img-wrap').style.display='none'">
+                    <div class="card-img-overlay"></div>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">${p.title}</h3>
+                    <p class="card-desc">${p.desc}</p>
+                    <div class="card-footer">
+                        <span class="card-link">${host}</span>
+                        <a href="${p.url}" target="_blank" rel="noopener" class="visit-btn">
+                            Visiter
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        </a>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function render() {
+            grid.innerHTML = '';
+            if (!projects.length) {
+                grid.innerHTML = '<p class="empty">Aucun projet pour le moment.</p>';
+                return;
+            }
+            projects.forEach(p => grid.appendChild(createCard(p)));
+        }
+
+        function addProject() {
+            const title = document.getElementById('p-title').value.trim();
+            const url   = document.getElementById('p-url').value.trim();
+            const image = document.getElementById('p-img').value.trim();
+            const desc  = document.getElementById('p-desc').value.trim();
+            if (!title || !url) { alert('Le nom et l\'URL sont requis.'); return; }
+            projects.unshift({
+                title, url, desc,
+                image: image || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=70'
+            });
+            ['p-title','p-url','p-img','p-desc'].forEach(id => document.getElementById(id).value = '');
+            render();
+        }
+
+        render();
+    </script>
+
+</body>
+</html>
