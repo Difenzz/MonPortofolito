@@ -3,119 +3,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon Portfolio</title>
+    <title>Portfolio — Kintsugi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0c0c0f;
-            --surface: #13131a;
-            --surface2: #1a1a24;
-            --border: rgba(255,255,255,0.07);
-            --border-hover: rgba(255,255,255,0.14);
-            --text: #f0f0f5;
-            --muted: #6e6e85;
-            --accent: #7c6af7;
-            --accent-soft: rgba(124,106,247,0.12);
-            --accent-hover: #9585f9;
-            --green: #34d399;
+            --gold: #c9a84c;
+            --gold-light: #e6c97a;
+            --gold-pale: #f7edcc;
+            --ink: #1a1714;
+            --ink-mid: #4a4540;
+            --ink-muted: #9a9088;
+            --parchment: #faf7f0;
+            --cream: #f2ece0;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'DM Sans', sans-serif;
+            background-color: var(--parchment);
+            color: var(--ink);
+            font-family: 'Jost', sans-serif;
             min-height: 100vh;
-            padding: 0 1.5rem 4rem;
+            position: relative;
+            overflow-x: hidden;
         }
 
-        /* ── Header ── */
-        header {
-            max-width: 860px;
+        .cracks-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
             margin: 0 auto;
-            padding: 4rem 0 3rem;
+            padding: 0 2rem 6rem;
+        }
+
+        header {
+            padding: 5rem 0 4rem;
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            gap: 0.5rem;
+            gap: 1rem;
         }
 
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-family: 'DM Mono', monospace;
+        .header-label {
             font-size: 11px;
-            letter-spacing: 0.1em;
-            color: var(--accent);
-            background: var(--accent-soft);
-            border: 1px solid rgba(124,106,247,0.25);
-            padding: 4px 12px;
-            border-radius: 99px;
-            margin-bottom: 0.5rem;
-        }
-
-        .badge::before {
-            content: '';
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: var(--green);
-            display: inline-block;
-            box-shadow: 0 0 6px var(--green);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
+            font-weight: 300;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--gold);
         }
 
         header h1 {
-            font-size: clamp(2rem, 5vw, 3rem);
-            font-weight: 600;
-            letter-spacing: -0.03em;
-            line-height: 1.1;
-            color: var(--text);
-        }
-
-        header p {
-            font-size: 1rem;
-            color: var(--muted);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.8rem, 7vw, 5rem);
             font-weight: 300;
+            letter-spacing: -0.01em;
+            line-height: 1.05;
+            color: var(--ink);
         }
 
-        /* ── Add panel ── */
+        header h1 em {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        .header-sub {
+            font-size: 14px;
+            font-weight: 300;
+            color: var(--ink-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .gold-rule {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--gold-light), var(--gold), var(--gold-light), transparent);
+            margin-bottom: 3rem;
+            opacity: 0.5;
+        }
+
         .add-panel {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 1.5rem;
-            max-width: 860px;
-            margin: 0 auto 3rem;
-            transition: border-color 0.2s;
+            background: rgba(255,255,255,0.65);
+            border: 1px solid rgba(201,168,76,0.3);
+            border-radius: 2px;
+            padding: 1.75rem;
+            margin-bottom: 3rem;
         }
 
-        .add-panel:focus-within {
-            border-color: var(--border-hover);
-        }
-
-        .panel-header {
+        .panel-title {
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1.25rem;
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--muted);
-            margin-bottom: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
+            gap: 10px;
         }
 
-        .panel-header svg {
-            width: 14px; height: 14px;
-            stroke: var(--accent);
+        .panel-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(201,168,76,0.25);
         }
 
         .form-row {
@@ -126,105 +125,103 @@
         }
 
         input, textarea {
-            background: var(--surface2);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 0.65rem 1rem;
-            border-radius: 10px;
-            font-size: 14px;
-            font-family: 'DM Sans', sans-serif;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(201,168,76,0.35);
+            color: var(--ink);
+            padding: 0.6rem 0.25rem;
+            font-size: 13px;
+            font-family: 'Jost', sans-serif;
+            font-weight: 300;
             outline: none;
-            transition: border-color 0.2s;
+            border-radius: 0;
+            transition: border-color 0.25s;
+            flex: 1;
+            min-width: 200px;
         }
 
-        input { flex: 1; min-width: 200px; }
-        textarea { width: 100%; resize: vertical; min-height: 72px; }
-
-        input::placeholder, textarea::placeholder { color: var(--muted); }
+        input::placeholder, textarea::placeholder {
+            color: var(--ink-muted);
+        }
 
         input:focus, textarea:focus {
-            border-color: rgba(124,106,247,0.5);
+            border-bottom-color: var(--gold);
+        }
+
+        textarea {
+            width: 100%;
+            min-width: 100%;
+            resize: none;
+            height: 64px;
         }
 
         .btn-add {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            margin-top: 10px;
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            padding: 0.65rem 1.25rem;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            font-family: 'DM Sans', sans-serif;
-            transition: background 0.2s, transform 0.1s;
-        }
-
-        .btn-add:hover { background: var(--accent-hover); }
-        .btn-add:active { transform: scale(0.98); }
-
-        .btn-add svg { width: 14px; height: 14px; stroke: #fff; }
-
-        /* ── Section label ── */
-        .section-label {
-            max-width: 860px;
-            margin: 0 auto 1.25rem;
+            margin-top: 1rem;
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid rgba(201,168,76,0.45);
+            padding: 0.6rem 1.5rem;
             font-size: 11px;
-            font-family: 'DM Mono', monospace;
-            letter-spacing: 0.1em;
-            color: var(--muted);
+            font-family: 'Jost', sans-serif;
+            font-weight: 400;
+            letter-spacing: 0.22em;
             text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            cursor: pointer;
+            transition: background 0.25s, color 0.25s;
+            border-radius: 0;
         }
 
-        .section-label::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--border);
+        .btn-add:hover {
+            background: var(--gold);
+            color: var(--parchment);
         }
 
-        /* ── Grid ── */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-            gap: 1.25rem;
-            max-width: 860px;
-            margin: 0 auto;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
         }
 
-        /* ── Card ── */
         .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
+            background: rgba(255,255,255,0.6);
+            border: 1px solid rgba(201,168,76,0.18);
+            border-radius: 2px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transition: border-color 0.25s, transform 0.25s;
-            animation: fadeIn 0.35s ease both;
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+            animation: riseIn 0.5s ease both;
+            position: relative;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--gold-light), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
         }
 
         .card:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-3px);
+            border-color: rgba(201,168,76,0.45);
+            box-shadow: 0 8px 30px rgba(201,168,76,0.1), 0 2px 8px rgba(0,0,0,0.05);
+            transform: translateY(-4px);
+        }
+
+        .card:hover::after { opacity: 1; }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .card-img-wrap {
-            position: relative;
+            height: 165px;
             overflow: hidden;
-            height: 170px;
-            background: var(--surface2);
+            background: var(--cream);
+            position: relative;
         }
 
         .card-img {
@@ -232,15 +229,25 @@
             height: 100%;
             object-fit: cover;
             display: block;
-            transition: transform 0.4s;
+            transition: transform 0.5s, filter 0.4s;
+            filter: sepia(18%) saturate(0.85);
         }
 
-        .card:hover .card-img { transform: scale(1.04); }
+        .card:hover .card-img {
+            transform: scale(1.04);
+            filter: sepia(5%) saturate(1);
+        }
 
-        .card-img-overlay {
+        .card-num {
             position: absolute;
-            inset: 0;
-            background: linear-gradient(to bottom, transparent 50%, rgba(12,12,15,0.7) 100%);
+            bottom: 8px;
+            right: 12px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 40px;
+            font-weight: 300;
+            color: rgba(201,168,76,0.22);
+            line-height: 1;
+            pointer-events: none;
         }
 
         .card-body {
@@ -252,105 +259,136 @@
         }
 
         .card-title {
-            font-size: 15px;
-            font-weight: 600;
-            letter-spacing: -0.01em;
-            color: var(--text);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--ink);
+            line-height: 1.2;
         }
 
         .card-desc {
             font-size: 13px;
-            color: var(--muted);
-            line-height: 1.65;
+            font-weight: 300;
+            color: var(--ink-muted);
+            line-height: 1.7;
             flex: 1;
         }
 
         .card-footer {
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border);
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(201,168,76,0.2);
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
-        .card-link {
-            font-size: 12px;
-            font-family: 'DM Mono', monospace;
-            color: var(--muted);
+        .card-host {
+            font-size: 11px;
+            font-weight: 300;
+            letter-spacing: 0.06em;
+            color: var(--ink-muted);
+        }
+
+        .visit-link {
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gold);
             text-decoration: none;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 70%;
+            display: flex;
+            align-items: center;
+            gap: 5px;
             transition: color 0.2s;
         }
 
-        .card-link:hover { color: var(--accent-hover); }
+        .visit-link:hover { color: var(--gold-light); }
 
-        .visit-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--accent);
-            background: var(--accent-soft);
-            border: 1px solid rgba(124,106,247,0.2);
-            padding: 4px 12px;
-            border-radius: 99px;
-            text-decoration: none;
-            flex-shrink: 0;
-            transition: background 0.2s, color 0.2s;
-        }
-
-        .visit-btn:hover {
-            background: rgba(124,106,247,0.22);
-            color: var(--accent-hover);
-        }
-
-        .visit-btn svg { width: 11px; height: 11px; stroke: currentColor; }
-
-        /* ── Empty state ── */
-        .empty {
-            grid-column: 1 / -1;
+        footer {
             text-align: center;
-            padding: 3rem;
-            color: var(--muted);
-            font-size: 14px;
+            margin-top: 5rem;
+            font-size: 11px;
+            letter-spacing: 0.18em;
+            color: var(--ink-muted);
+            font-weight: 300;
         }
+
+        footer span { color: var(--gold); }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="badge">Disponible pour de nouveaux projets</div>
-        <h1>Mon Portfolio<br>Visuel</h1>
-        <p>Découvrez mes réalisations web illustrées.</p>
-    </header>
+    <!-- Fissures kintsugi en fond SVG -->
+    <svg class="cracks-canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <g fill="none" stroke-linecap="round">
+            <!-- Fissures principales -->
+            <path d="M-20,80 Q60,95 110,140 Q145,170 180,230 Q200,270 160,340 Q130,400 175,480" stroke="rgba(201,168,76,0.30)" stroke-width="1.3"/>
+            <path d="M110,140 Q145,118 205,102 Q268,82 322,116" stroke="rgba(201,168,76,0.22)" stroke-width="0.8"/>
+            <path d="M180,230 Q224,212 283,238 Q344,264 372,312" stroke="rgba(201,168,76,0.2)" stroke-width="0.7"/>
+            <path d="M160,340 Q202,328 254,350 Q294,366 312,422 Q326,462 300,524" stroke="rgba(201,168,76,0.25)" stroke-width="0.9"/>
 
-    <section class="add-panel" aria-label="Ajouter un projet">
-        <div class="panel-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Nouveau projet
-        </div>
-        <div class="form-row">
-            <input type="text" id="p-title" placeholder="Nom du projet">
-            <input type="url" id="p-url" placeholder="URL du site (https://...)">
-        </div>
-        <div class="form-row">
-            <input type="url" id="p-img" placeholder="URL de l'image (https://...)">
-        </div>
-        <textarea id="p-desc" placeholder="Courte description du projet..."></textarea>
-        <button class="btn-add" onclick="addProject()">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Ajouter au portfolio
-        </button>
-    </section>
+            <path d="M1460,25 Q1370,58 1310,118 Q1268,168 1318,242 Q1356,296 1326,382 Q1298,450 1360,532" stroke="rgba(201,168,76,0.28)" stroke-width="1.2"/>
+            <path d="M1310,118 Q1264,96 1210,112 Q1148,130 1106,170" stroke="rgba(201,168,76,0.18)" stroke-width="0.7"/>
+            <path d="M1318,242 Q1278,258 1238,282 Q1198,308 1176,364" stroke="rgba(201,168,76,0.2)" stroke-width="0.8"/>
 
-    <div class="section-label">Projets</div>
+            <path d="M550,720 Q610,668 688,640 Q760,612 822,630 Q896,652 940,718" stroke="rgba(201,168,76,0.22)" stroke-width="1"/>
+            <path d="M688,640 Q700,578 732,534 Q764,492 820,470" stroke="rgba(201,168,76,0.18)" stroke-width="0.7"/>
+            <path d="M550,720 Q508,752 488,818 Q468,880 510,940" stroke="rgba(201,168,76,0.22)" stroke-width="0.9"/>
 
-    <main class="grid" id="grid"></main>
+            <path d="M80,820 Q134,786 198,796 Q262,808 306,862 Q336,900 314,960" stroke="rgba(201,168,76,0.2)" stroke-width="0.8"/>
+            <path d="M198,796 Q214,740 242,706 Q272,668 316,654" stroke="rgba(201,168,76,0.15)" stroke-width="0.6"/>
+
+            <!-- Fissures secondaires fines -->
+            <path d="M322,116 Q338,142 365,158" stroke="rgba(201,168,76,0.16)" stroke-width="0.5"/>
+            <path d="M372,312 Q356,344 376,374" stroke="rgba(201,168,76,0.16)" stroke-width="0.5"/>
+            <path d="M1176,364 Q1152,396 1164,436" stroke="rgba(201,168,76,0.16)" stroke-width="0.5"/>
+            <path d="M820,470 Q852,452 886,438 Q920,424 956,434" stroke="rgba(201,168,76,0.15)" stroke-width="0.5"/>
+            <path d="M300,524 Q328,518 350,540 Q370,558 356,586" stroke="rgba(201,168,76,0.14)" stroke-width="0.5"/>
+        </g>
+        <!-- Nœuds de jonction -->
+        <g fill="rgba(201,168,76,0.42)">
+            <circle cx="110" cy="140" r="2.5"/>
+            <circle cx="180" cy="230" r="2"/>
+            <circle cx="160" cy="340" r="2.5"/>
+            <circle cx="1310" cy="118" r="2"/>
+            <circle cx="1318" cy="242" r="2.5"/>
+            <circle cx="688" cy="640" r="2"/>
+            <circle cx="550" cy="720" r="2.5"/>
+            <circle cx="198" cy="796" r="2"/>
+            <circle cx="322" cy="116" r="1.5"/>
+            <circle cx="372" cy="312" r="1.5"/>
+            <circle cx="1176" cy="364" r="1.5"/>
+        </g>
+    </svg>
+
+    <div class="wrap">
+
+        <header>
+            <div class="header-label">金継ぎ &nbsp;·&nbsp; Portfolio</div>
+            <h1>Mes Projets<br><em>Visuels</em></h1>
+            <p class="header-sub">La beauté réside dans les imperfections réparées.</p>
+        </header>
+
+        <div class="gold-rule"></div>
+
+        <section class="add-panel" aria-label="Ajouter un projet">
+            <div class="panel-title">Nouveau projet</div>
+            <div class="form-row">
+                <input type="text" id="p-title" placeholder="Nom du projet">
+                <input type="url"  id="p-url"   placeholder="URL du site (https://...)">
+            </div>
+            <div class="form-row">
+                <input type="url" id="p-img" placeholder="URL de l'image (https://...)">
+            </div>
+            <textarea id="p-desc" placeholder="Courte description du projet..."></textarea>
+            <button class="btn-add" onclick="addProject()">+ Ajouter</button>
+        </section>
+
+        <main class="grid" id="grid" aria-label="Projets"></main>
+
+        <footer>Façonné avec soin &nbsp;·&nbsp; <span>金継ぎ</span></footer>
+    </div>
 
     <script>
         const projects = [
@@ -370,30 +408,31 @@
                 title: "GTA Heist Calculator",
                 url: "https://gta-heist-calculator.vercel.app",
                 image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=70",
-                desc: "Calculateur de braquages GTA pour optimiser les gains et la répartition des parts entre joueurs."
+                desc: "Calculateur de braquages GTA pour optimiser les gains et la répartition des parts."
             }
         ];
 
         const grid = document.getElementById('grid');
 
-        function createCard(p) {
+        function createCard(p, i) {
             const card = document.createElement('article');
             card.className = 'card';
+            card.style.animationDelay = `${i * 0.1}s`;
             const host = p.url.replace(/^https?:\/\//, '');
+            const num = String(i + 1).padStart(2, '0');
             card.innerHTML = `
                 <div class="card-img-wrap">
                     <img class="card-img" src="${p.image}" alt="Aperçu de ${p.title}"
-                         onerror="this.closest('.card-img-wrap').style.display='none'">
-                    <div class="card-img-overlay"></div>
+                         onerror="this.closest('.card-img-wrap').style.background='var(--cream)'">
+                    <span class="card-num">${num}</span>
                 </div>
                 <div class="card-body">
                     <h3 class="card-title">${p.title}</h3>
                     <p class="card-desc">${p.desc}</p>
                     <div class="card-footer">
-                        <span class="card-link">${host}</span>
-                        <a href="${p.url}" target="_blank" rel="noopener" class="visit-btn">
-                            Visiter
-                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        <span class="card-host">${host}</span>
+                        <a href="${p.url}" target="_blank" rel="noopener" class="visit-link">
+                            Visiter →
                         </a>
                     </div>
                 </div>
@@ -403,11 +442,7 @@
 
         function render() {
             grid.innerHTML = '';
-            if (!projects.length) {
-                grid.innerHTML = '<p class="empty">Aucun projet pour le moment.</p>';
-                return;
-            }
-            projects.forEach(p => grid.appendChild(createCard(p)));
+            projects.forEach((p, i) => grid.appendChild(createCard(p, i)));
         }
 
         function addProject() {
@@ -426,6 +461,5 @@
 
         render();
     </script>
-
 </body>
 </html>
