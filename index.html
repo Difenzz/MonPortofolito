@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="fr" class="no-js is-loading">
+<html lang="fr" class="is-loading">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nouveau site · 遠空</title>
-    <meta name="description" content="Site de base au style kintsugi.">
+    <title>Portfolio BTS SIO · 遠空</title>
+    <meta name="description" content="Portfolio BTS SIO : parcours, compétences, réalisations professionnelles, stages et veille technologique.">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#faf7f0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -41,9 +45,12 @@
             </button>
 
             <nav class="nav-links" id="nav-links">
-                <a href="#accueil" data-edit="nav.home">Accueil</a>
-                <a href="#elements" data-edit="nav.elements">Éléments</a>
-                <a href="#apropos" data-edit="nav.about">À propos</a>
+                <a href="#profil" data-edit="nav.profil">Profil</a>
+                <a href="#parcours" data-edit="nav.parcours">Parcours</a>
+                <a href="#competences" data-edit="nav.competences">Compétences</a>
+                <a href="#realisations" data-edit="nav.realisations">Réalisations</a>
+                <a href="#stages" data-edit="nav.stages">Stages</a>
+                <a href="#veille" data-edit="nav.veille">Veille</a>
                 <a href="#contact" data-edit="nav.contact">Contact</a>
             </nav>
         </div>
@@ -52,88 +59,182 @@
     <main>
 
         <section class="hero container" id="accueil">
-            <p class="label" data-edit="hero.label">遠空 &nbsp;·&nbsp; Nouveau site</p>
-            <h1 data-edit="hero.title">Le titre de<br><em>ton site</em></h1>
+            <p class="label" data-edit="hero.label">BTS SIO &nbsp;·&nbsp; Option SLAM</p>
+            <h1 data-edit="hero.title">Enzo P,<br><em>développeur en devenir</em></h1>
             <p class="lead" data-edit="hero.lead">
-                Une base propre pour démarrer : la même palette parchemin, encre et or que le portfolio,
-                les mêmes typographies, et des éléments prêts à l’emploi.
+                Étudiant en BTS Services Informatiques aux Organisations, option SLAM (solutions logicielles et applications métiers).
+                Retrouve ici mon parcours, mes compétences, mes réalisations professionnelles et ma veille technologique.
             </p>
             <div class="actions">
-                <a href="#elements" class="btn solid" data-edit="hero.btn1" data-edit-href="hero.btn1">Découvrir</a>
-                <a href="#contact" class="btn" data-edit="hero.btn2" data-edit-href="hero.btn2">Me contacter</a>
+                <a href="#realisations" class="btn solid" data-edit="hero.btn1" data-edit-href="hero.btn1">Mes réalisations</a>
+                <a href="#" class="btn" data-edit="hero.btn2" data-edit-href="hero.btn2" data-file target="_blank" rel="noopener">Mon CV</a>
             </div>
         </section>
 
         <div class="container"><div class="gold-rule"></div></div>
 
-        <section class="section container" id="elements">
-            <header class="section-head reveal">
-                <p class="label" data-edit="elements.label">Éléments</p>
-                <h2 data-edit="elements.title">Des blocs <em>réutilisables</em></h2>
-                <p class="muted" data-edit="elements.sub">Duplique une carte, change le texte, c’est prêt.</p>
-            </header>
-
-            <div class="grid" id="cards">
-                <article class="card reveal">
-                    <h3 data-field="title">Première carte</h3>
-                    <p data-field="text">Un court texte pour présenter une idée, un service ou un projet.</p>
-                    <a href="#" class="link" data-field="link">En savoir plus →</a>
-                </article>
-                <article class="card reveal">
-                    <h3 data-field="title">Deuxième carte</h3>
-                    <p data-field="text">La bordure s’illumine d’un trait doré au survol, comme une fissure réparée.</p>
-                    <a href="#" class="link" data-field="link">En savoir plus →</a>
-                </article>
-                <article class="card reveal">
-                    <h3 data-field="title">Troisième carte</h3>
-                    <p data-field="text">La grille s’adapte toute seule : trois colonnes sur ordinateur, une sur téléphone.</p>
-                    <a href="#" class="link" data-field="link">En savoir plus →</a>
-                </article>
-            </div>
-            <button class="btn add-card" id="btn-add-card" hidden>+ Ajouter une carte</button>
-        </section>
-
-        <section class="section container split" id="apropos">
+        <section class="section container split" id="profil">
             <div class="reveal">
-                <p class="label" data-edit="about.label">À propos</p>
-                <h2 data-edit="about.title">L’art de <em>réparer</em></h2>
-                <div class="prose" data-edit="about.text" data-multiline>
-                    <p>Le kintsugi est un art japonais qui répare les céramiques brisées avec de la laque
-                    saupoudrée d’or. Plutôt que de cacher les fissures, il les met en valeur.</p>
-                    <p>Remplace ce texte par le tien. Les paragraphes, titres et liens gardent automatiquement le style du site.</p>
+                <p class="label" data-edit="profil.label">Profil</p>
+                <h2 data-edit="profil.title">Qui <em>suis-je</em> ?</h2>
+                <div class="prose" data-edit="profil.text" data-multiline>
+                    <p>Passionné par le développement web, je conçois des sites modernes, rapides et interactifs en mettant l’accent sur le design et l’expérience utilisateur.</p>
+                    <p>Remplace ce texte par ta présentation : ce qui t’a amené à l’informatique, ce que tu aimes faire, et ton projet professionnel après le BTS.</p>
                 </div>
             </div>
-            <blockquote class="quote reveal">
-                <p data-edit="quote.text">« Les cicatrices racontent une histoire. »</p>
-                <cite data-edit="quote.cite">— Proverbe</cite>
-            </blockquote>
+            <ul class="info-list reveal" data-list="infos" data-add="+ Ajouter une info">
+                <template>
+                    <li class="info-item"><span class="info-label" data-field="label">Info</span><span class="info-value" data-field="value">Valeur</span></li>
+                </template>
+                <li class="info-item" data-item><span class="info-label" data-field="label">Formation</span><span class="info-value" data-field="value">BTS SIO option SLAM</span></li>
+                <li class="info-item" data-item><span class="info-label" data-field="label">Établissement</span><span class="info-value" data-field="value">Nom de ton établissement</span></li>
+                <li class="info-item" data-item><span class="info-label" data-field="label">Promotion</span><span class="info-value" data-field="value">2025 – 2027</span></li>
+                <li class="info-item" data-item><span class="info-label" data-field="label">Projet</span><span class="info-value" data-field="value">Poursuite d’études / alternance</span></li>
+            </ul>
+        </section>
+
+        <section class="section container" id="parcours">
+            <header class="section-head reveal">
+                <p class="label" data-edit="parcours.label">Parcours</p>
+                <h2 data-edit="parcours.title">Mon <em>parcours</em></h2>
+            </header>
+            <ol class="timeline reveal" data-list="parcours" data-add="+ Ajouter une étape">
+                <template>
+                    <li class="tl-item"><span class="tl-date" data-field="date">Année</span><h3 data-field="title">Diplôme ou formation</h3><p class="tl-place" data-field="place">Établissement, ville</p><p data-field="text">Description.</p></li>
+                </template>
+                <li class="tl-item" data-item><span class="tl-date" data-field="date">2025 – 2027</span><h3 data-field="title">BTS SIO, option SLAM</h3><p class="tl-place" data-field="place">Nom de ton établissement, ville</p><p data-field="text">Développement d’applications, bases de données, cybersécurité, gestion de projet et support aux utilisateurs.</p></li>
+                <li class="tl-item" data-item><span class="tl-date" data-field="date">2025</span><h3 data-field="title">Baccalauréat</h3><p class="tl-place" data-field="place">Nom du lycée, ville</p><p data-field="text">Indique ta série ou tes spécialités et une éventuelle mention.</p></li>
+            </ol>
         </section>
 
         <div class="container"><div class="gold-rule"></div></div>
+
+        <section class="section container" id="competences">
+            <header class="section-head reveal">
+                <p class="label" data-edit="competences.label">Compétences</p>
+                <h2 data-edit="competences.title">Le bloc 1, <em>en pratique</em></h2>
+                <p class="muted" data-edit="competences.sub">Les six compétences du bloc « Support et mise à disposition de services informatiques », et où je les ai mises en œuvre.</p>
+            </header>
+            <div class="grid comp-grid" data-list="competences" data-add="+ Ajouter une compétence">
+                <template>
+                    <article class="card comp"><h3 data-field="title">Compétence</h3><p data-field="text">Où et comment je l’ai mise en œuvre.</p></article>
+                </template>
+                <article class="card comp" data-item><h3 data-field="title">Gérer le patrimoine informatique</h3><p data-field="text">Recenser et suivre le matériel, les logiciels et les licences ; vérifier les sauvegardes.</p></article>
+                <article class="card comp" data-item><h3 data-field="title">Répondre aux incidents et aux demandes d’assistance</h3><p data-field="text">Traiter des tickets, diagnostiquer un problème et documenter la solution.</p></article>
+                <article class="card comp" data-item><h3 data-field="title">Développer la présence en ligne de l’organisation</h3><p data-field="text">Créer et faire évoluer des sites web, soigner le référencement et l’image numérique.</p></article>
+                <article class="card comp" data-item><h3 data-field="title">Travailler en mode projet</h3><p data-field="text">Planifier, se répartir les tâches, versionner avec Git et rendre compte de l’avancement.</p></article>
+                <article class="card comp" data-item><h3 data-field="title">Mettre à disposition des utilisateurs un service informatique</h3><p data-field="text">Déployer, tester et documenter un service, puis accompagner les utilisateurs.</p></article>
+                <article class="card comp" data-item><h3 data-field="title">Organiser son développement professionnel</h3><p data-field="text">Mener une veille technologique, gérer son identité professionnelle et son projet.</p></article>
+            </div>
+
+            <h3 class="sub-title reveal" data-edit="competences.tools">Langages &amp; outils</h3>
+            <ul class="chips reveal" data-list="outils" data-add="+ Ajouter" data-tools="del">
+                <template><li class="chip" data-field="name">Outil</li></template>
+                <li class="chip" data-item data-field="name">HTML</li>
+                <li class="chip" data-item data-field="name">CSS</li>
+                <li class="chip" data-item data-field="name">JavaScript</li>
+                <li class="chip" data-item data-field="name">PHP</li>
+                <li class="chip" data-item data-field="name">SQL</li>
+                <li class="chip" data-item data-field="name">Python</li>
+                <li class="chip" data-item data-field="name">Git &amp; GitHub</li>
+                <li class="chip" data-item data-field="name">Supabase</li>
+                <li class="chip" data-item data-field="name">Vercel</li>
+            </ul>
+        </section>
+
+        <section class="section container" id="realisations">
+            <header class="section-head reveal">
+                <p class="label" data-edit="realisations.label">Réalisations professionnelles</p>
+                <h2 data-edit="realisations.title">Mes <em>réalisations</em></h2>
+                <p class="muted" data-edit="realisations.sub">Projets menés en formation, en stage ou en autonomie. Le détail des compétences mobilisées figure dans mon tableau de synthèse.</p>
+            </header>
+            <div class="grid" data-list="realisations" data-add="+ Ajouter une réalisation" data-images data-cover>
+                <template>
+                    <article class="card"><p class="tag" data-field="tag">Contexte</p><h3 data-field="title">Nouvelle réalisation</h3><p data-field="text">Objectif, technologies utilisées et compétences mobilisées.</p><a class="link" data-field="link" data-href href="#" target="_blank" rel="noopener">Voir le projet →</a></article>
+                </template>
+                <article class="card" data-item data-image="images/codecore.webp"><p class="tag" data-field="tag">Projet personnel</p><h3 data-field="title">CodeCore</h3><p data-field="text">Espace collaboratif pour les élèves de la spécialité NSI : échanger, partager ses projets et travailler ensemble.</p><a class="link" data-field="link" data-href href="https://darkroomnsi.vercel.app" target="_blank" rel="noopener">Voir le projet →</a></article>
+                <article class="card" data-item data-image="images/st-pixel.webp"><p class="tag" data-field="tag">Projet personnel</p><h3 data-field="title">St Pixel</h3><p data-field="text">Jeu en ligne ludique et interactif pour les élèves du lycée Saint-Remy à Soissons.</p><a class="link" data-field="link" data-href href="https://st-pixel.vercel.app" target="_blank" rel="noopener">Voir le projet →</a></article>
+                <article class="card" data-item data-image="images/gta-heist-calculator.webp"><p class="tag" data-field="tag">Projet personnel</p><h3 data-field="title">GTA Heist Calculator</h3><p data-field="text">Outil qui calcule rapidement la répartition des gains entre joueurs lors des braquages de GTA Online.</p><a class="link" data-field="link" data-href href="https://gta-heist-calculator.vercel.app" target="_blank" rel="noopener">Voir le projet →</a></article>
+            </div>
+        </section>
+
+        <div class="container"><div class="gold-rule"></div></div>
+
+        <section class="section container" id="stages">
+            <header class="section-head reveal">
+                <p class="label" data-edit="stages.label">Stages</p>
+                <h2 data-edit="stages.title">En <em>entreprise</em></h2>
+            </header>
+            <ol class="timeline reveal" data-list="stages" data-add="+ Ajouter un stage">
+                <template>
+                    <li class="tl-item"><span class="tl-date" data-field="date">Du JJ/MM/AAAA au JJ/MM/AAAA</span><h3 data-field="title">Nom de l’entreprise</h3><p class="tl-place" data-field="place">Secteur, ville</p><p data-field="text">Missions réalisées.</p></li>
+                </template>
+                <li class="tl-item" data-item><span class="tl-date" data-field="date">1re année · Du JJ/MM/AAAA au JJ/MM/AAAA</span><h3 data-field="title">Nom de l’entreprise</h3><p class="tl-place" data-field="place">Secteur d’activité, ville</p><p data-field="text">Décris le contexte et tes missions : ce que tu as développé ou mis en place, avec quels outils.</p></li>
+                <li class="tl-item" data-item><span class="tl-date" data-field="date">2e année · Du JJ/MM/AAAA au JJ/MM/AAAA</span><h3 data-field="title">Nom de l’entreprise</h3><p class="tl-place" data-field="place">Secteur d’activité, ville</p><p data-field="text">Décris le contexte et tes missions : ce que tu as développé ou mis en place, avec quels outils.</p></li>
+            </ol>
+        </section>
+
+        <section class="section container split" id="veille">
+            <div class="reveal">
+                <p class="label" data-edit="veille.label">Veille technologique</p>
+                <h2 data-edit="veille.title">L’IA au service du <em>développement web</em></h2>
+                <div class="prose" data-edit="veille.text" data-multiline>
+                    <p>Présente ici ton sujet de veille : pourquoi tu l’as choisi, ce que tu as appris et les évolutions que tu observes.</p>
+                    <p>Explique aussi ta méthode : flux RSS, newsletters, alertes, réseaux professionnels, et à quelle fréquence tu fais ta veille.</p>
+                </div>
+            </div>
+            <div class="reveal">
+                <h3 class="sub-title" data-edit="veille.sources">Mes sources</h3>
+                <ul class="info-list" data-list="sources" data-add="+ Ajouter une source">
+                    <template>
+                        <li class="info-item"><span class="info-label" data-field="label">Type</span><a class="info-value link-value" data-field="value" data-href href="https://" target="_blank" rel="noopener">Nom de la source</a></li>
+                    </template>
+                    <li class="info-item" data-item><span class="info-label" data-field="label">Actualité</span><a class="info-value link-value" data-field="value" data-href href="https://www.lemondeinformatique.fr" target="_blank" rel="noopener">Le Monde Informatique</a></li>
+                    <li class="info-item" data-item><span class="info-label" data-field="label">Développement</span><a class="info-value link-value" data-field="value" data-href href="https://developer.mozilla.org/fr/" target="_blank" rel="noopener">MDN Web Docs</a></li>
+                    <li class="info-item" data-item><span class="info-label" data-field="label">Sécurité</span><a class="info-value link-value" data-field="value" data-href href="https://www.cert.ssi.gouv.fr" target="_blank" rel="noopener">CERT-FR</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <div class="container"><div class="gold-rule"></div></div>
+
+        <section class="section container" id="documents">
+            <header class="section-head reveal">
+                <p class="label" data-edit="documents.label">Documents</p>
+                <h2 data-edit="documents.title">À <em>télécharger</em></h2>
+            </header>
+            <div class="docs reveal" data-list="documents" data-add="+ Ajouter un document">
+                <template>
+                    <a class="doc" data-field="title" data-href data-file href="#" target="_blank" rel="noopener">Nouveau document</a>
+                </template>
+                <a class="doc" data-item data-field="title" data-href data-file href="#" target="_blank" rel="noopener">Tableau de synthèse (épreuve E5)</a>
+                <a class="doc" data-item data-field="title" data-href data-file href="#" target="_blank" rel="noopener">Curriculum vitæ</a>
+                <a class="doc" data-item data-field="title" data-href data-file href="#" target="_blank" rel="noopener">Attestations de stage</a>
+            </div>
+        </section>
+
+        <div class="container custom-wrap">
+            <div class="custom-sections" data-list="sections" data-add="+ Ajouter une section" data-images>
+                <template>
+                    <section class="section custom-section"><p class="label" data-field="label">Nouvelle section</p><h2 data-field="title">Titre de la <em>section</em></h2><div class="prose" data-field="text" data-multiline><p>Ton texte ici. Appuie sur Entrée pour créer un nouveau paragraphe.</p></div></section>
+                </template>
+            </div>
+        </div>
 
         <section class="section container narrow" id="contact">
             <header class="section-head reveal">
                 <p class="label" data-edit="contact.label">Contact</p>
                 <h2 data-edit="contact.title">Écris-<em>moi</em></h2>
             </header>
-
-<p class="muted reveal contact-intro" data-edit="contact.intro">Une question, un projet ? Écris-moi, je te réponds vite.</p>
-
-            <ul class="contact-list reveal" id="contacts">
-                <li class="contact-item">
-                    <span class="contact-label" data-field="label">E-mail</span>
-                    <a class="contact-value" data-field="value" href="mailto:ton-email@exemple.com">ton-email@exemple.com</a>
-                </li>
-                <li class="contact-item">
-                    <span class="contact-label" data-field="label">Téléphone</span>
-                    <a class="contact-value" data-field="value" href="tel:+33600000000">06 00 00 00 00</a>
-                </li>
-                <li class="contact-item">
-                    <span class="contact-label" data-field="label">Instagram</span>
-                    <a class="contact-value" data-field="value" href="https://instagram.com/">@ton-pseudo</a>
-                </li>
+            <p class="muted reveal contact-intro" data-edit="contact.intro">Une question, une proposition de stage ou d’alternance ? Je te réponds vite.</p>
+            <ul class="contact-list reveal" data-list="contacts" data-add="+ Ajouter un contact">
+                <template>
+                    <li class="contact-item"><span class="contact-label" data-field="label">Réseau</span><a class="contact-value" data-field="value" data-href href="https://" target="_blank" rel="noopener">@ton-pseudo</a></li>
+                </template>
+                <li class="contact-item" data-item><span class="contact-label" data-field="label">E-mail</span><a class="contact-value" data-field="value" data-href href="mailto:ton-email@exemple.com">ton-email@exemple.com</a></li>
+                <li class="contact-item" data-item><span class="contact-label" data-field="label">LinkedIn</span><a class="contact-value" data-field="value" data-href href="https://www.linkedin.com/" target="_blank" rel="noopener">Ton profil LinkedIn</a></li>
+                <li class="contact-item" data-item><span class="contact-label" data-field="label">GitHub</span><a class="contact-value" data-field="value" data-href href="https://github.com/" target="_blank" rel="noopener">@ton-pseudo</a></li>
             </ul>
-            <button class="btn add-card" id="btn-add-contact" hidden>+ Ajouter un contact</button>
         </section>
 
     </main>

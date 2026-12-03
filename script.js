@@ -3,6 +3,9 @@ const SUPABASE_KEY = "sb_publishable_Ro4UbMuIoOLIBzzyeDTv2A_15Yk51Sk";
 const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
 
 (() => {
+    const showPage = () => document.documentElement.classList.remove('is-loading');
+    window.addEventListener('error', showPage);
+    window.addEventListener('unhandledrejection', showPage);
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -82,6 +85,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
 
     function initReveal() {
         const items = $$('.reveal');
+        document.documentElement.classList.add('anim');
         if (!('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('visible')); return; }
         const io = new IntersectionObserver(entries => {
             entries.forEach(entry => {
@@ -109,18 +113,25 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     }
     window.toast = toast;
 
-    const CONTENT_ID = 'main';
+
+    const CONTENT_ID = 'portfolio';
+    const BUCKET = 'site-images';
     const keyOk = /^sb_publishable_/.test(SUPABASE_KEY) || /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(SUPABASE_KEY);
     const sb = (window.supabase && keyOk) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-    const BUCKET = 'site-images';
-    let pendingImages = {};
+    let pending = {};
     let published = '';
     let isAdmin = false;
     let preview = false;
     let reloginKeepsDraft = false;
+    const templates = {};
 
-    const safeHref = (h) => /^(https?:\/\/|mailto:|tel:|#|\/)/i.test(String(h || '').trim());
+    const editing = () => document.body.classList.contains('editing');
+    const isPending = (u) => /^pending:[\w-]+$/.test(u || '');
+    const safeHref = (h) => /^(https?:\/\/|mailto:|tel:|#|\/)/i.test(String(h || '').trim()) || isPending(h) || /^[\w\-./]+\.(pdf|webp|jpe?g|png)$/i.test(h || '');
+    const safeImg = (u) => /^https:\/\/[^\s"'<>]+$/i.test(u) || /^[\w\-./]+\.(webp|jpe?g|png|gif|avif|svg)$/i.test(u) || isPending(u);
+    const fileUrl = (u) => isPending(u) ? (pending[u]?.url || '#') : u;
+    const isMulti = (el) => el.hasAttribute('data-multiline');
 
     function cleanNodes(nodes, multiline, doc) {
         const out = [];
@@ -135,7 +146,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
                 const el = doc.createElement(tag); el.append(...kids); out.push(el);
             } else if (tag === 'A') {
                 const href = n.getAttribute('href') || '';
-                if (safeHref(href)) { const a = doc.createElement('a'); a.setAttribute('href', href.trim()); a.append(...kids); out.push(a); }
+                if (safeHref(href) && !isPending(href)) { const a = doc.createElement('a'); a.setAttribute('href', href.trim()); a.append(...kids); out.push(a); }
                 else out.push(...kids);
             } else if (tag === 'P' || tag === 'DIV') {
                 if (multiline) { const p = doc.createElement('p'); p.append(...kids); out.push(p); }
@@ -156,28 +167,170 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         return wrap.innerHTML.replace(/\s+/g, ' ').replace(/<br>\s*$/, '').trim();
     }
 
-    const isMulti = (el) => el.hasAttribute('data-multiline');
+    const lists = () => $$('[data-list]');
+    const itemsOf = (list) => [...list.children].filter(c => c.hasAttribute('data-item'));
+    const fieldsOf = (item) => [...(item.matches('[data-field]') ? [item] : []), ...$$('[data-field]', item)];
 
-    const safeImg = (u) => /^https:\/\/[^\s"'<>]+$/i.test(u) || /^[\w\-./]+\.(webp|jpe?g|png|gif|avif|svg)$/i.test(u) || /^pending:[\w-]+$/.test(u);
-    const imgSrc = (u) => u.startsWith('pending:') ? (pendingImages[u]?.dataUrl || '') : u;
+    function setHref(el, href) {
+        el.dataset.hrefValue = href;
+        el.setAttribute('href', fileUrl(href));
+        if (/^https?:/i.test(href) || isPending(href) || /\.(pdf|webp|jpe?g|png)$/i.test(href)) { el.target = '_blank'; el.rel = 'noopener'; }
+        else { el.removeAttribute('target'); el.removeAttribute('rel'); }
+    }
+    const getHref = (el) => el.dataset.hrefValue ?? el.getAttribute('href') ?? '';
+
+    function coverSVG(title, tag) {
+        const text = String(title || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim() || 'Projet';
+        const label = String(tag || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim().toUpperCase();
+        let seed = [...text].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) || 7;
+        const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+        const uid = 'kc' + seed.toString(36) + Math.floor(R() * 1e6).toString(36);
+        const xml = (t) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const cracks = [];
+        const crack = (x, y, a, steps, len, w, depth) => {
+            const pts = [[x, y]];
+            for (let i = 0; i < steps; i++) {
+                a += (R() - 0.5) * 0.9;
+                const l = len * (0.6 + R() * 0.8);
+                x += Math.cos(a) * l; y += Math.sin(a) * l;
+                pts.push([x, y]);
+                if (depth < 2 && R() < 0.25) crack(x, y, a + (R() < 0.5 ? -1 : 1) * (0.6 + R() * 0.7), Math.max(2, steps / 2 | 0), len * 0.7, w * 0.55, depth + 1);
+            }
+            cracks.push({ d: 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'), w });
+        };
+        crack(640 + R() * 300, -10, 1.3 + R() * 0.5, 11, 60, 5, 0);
+        crack(1290, 250 + R() * 400, Math.PI + (R() - 0.5) * 0.6, 9, 58, 4.2, 0);
+        crack(-10, 620 + R() * 150, -0.15 - R() * 0.3, 9, 60, 3.8, 0);
+        let hair = '';
+        for (let i = 0; i < 50; i++) {
+            let x = R() * 1280, y = R() * 800, a = R() * Math.PI * 2, d = `M${x.toFixed(0)} ${y.toFixed(0)}`;
+            for (let k = 0; k < 4; k++) { a += (R() - 0.5) * 1.4; x += Math.cos(a) * (14 + R() * 30); y += Math.sin(a) * (14 + R() * 30); d += ` L${x.toFixed(0)} ${y.toFixed(0)}`; }
+            hair += `<path d="${d}"/>`;
+        }
+        const px = 1020 + R() * 150, py = 110 + R() * 520, pr = 24;
+        const patch = Array.from({ length: 7 }, (_, i) => { const a = i / 7 * Math.PI * 2 + R() * 0.5, r = pr * (0.55 + R() * 0.6); return `${(px + Math.cos(a) * r).toFixed(1)},${(py + Math.sin(a) * r * 0.8).toFixed(1)}`; }).join(' ');
+        const words = text.split(/\s+/);
+        let l1 = text, l2 = '';
+        if (text.length > 13 && words.length > 1) {
+            let best = 1, diff = Infinity;
+            for (let i = 1; i < words.length; i++) { const d = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length); if (d < diff) { diff = d; best = i; } }
+            l1 = words.slice(0, best).join(' '); l2 = words.slice(best).join(' ');
+        }
+        const longest = Math.max(l1.length, l2.length);
+        const size = Math.round(Math.max(56, Math.min(128, 1500 / Math.max(longest, 6))));
+        const ty = l2 ? 400 - size * 0.2 : 440;
+        const layer = (stroke, extra, wf) => cracks.map(c => `<path d="${c.d}" stroke-width="${wf(c.w).toFixed(2)}"${extra}/>`).join('');
+        return `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${xml(text)}">
+            <defs>
+                <radialGradient id="${uid}g" cx=".4" cy=".3" r="1"><stop offset="0" stop-color="#fffdf7"/><stop offset=".55" stop-color="#f6efe1"/><stop offset="1" stop-color="#e6dac2"/></radialGradient>
+                <linearGradient id="${uid}o" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1280" y2="800"><stop offset="0" stop-color="#8a6a22"/><stop offset=".2" stop-color="#e9cf7f"/><stop offset=".38" stop-color="#b8923a"/><stop offset=".55" stop-color="#f6e3a1"/><stop offset=".75" stop-color="#a8832f"/><stop offset="1" stop-color="#ecd38a"/></linearGradient>
+                <filter id="${uid}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".01" numOctaves="4" seed="${seed % 97}"/><feColorMatrix values="0 0 0 0 .6 0 0 0 0 .5 0 0 0 0 .3 0 0 0 .14 0"/></filter>
+                <filter id="${uid}b"><feGaussianBlur stdDeviation="3"/></filter>
+            </defs>
+            <rect width="1280" height="800" fill="url(#${uid}g)"/>
+            <rect width="1280" height="800" filter="url(#${uid}n)"/>
+            <g fill="none" stroke="rgba(150,120,70,.2)" stroke-width=".8">${hair}</g>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <g stroke="rgba(70,50,20,.4)" transform="translate(1.2 2)">${layer(0, '', w => w + 3)}</g>
+                <g stroke="#f2d27c" opacity=".3" filter="url(#${uid}b)">${layer(0, '', w => w + 5)}</g>
+                <g stroke="url(#${uid}o)">${layer(0, '', w => w)}</g>
+                <g stroke="#fff4cf" opacity=".75" transform="translate(-.5 -.7)">${layer(0, '', w => Math.max(0.5, w * 0.28))}</g>
+            </g>
+            <polygon points="${patch}" fill="rgba(70,50,20,.3)" transform="translate(1.5 2.5)"/>
+            <polygon points="${patch}" fill="url(#${uid}o)" stroke="#7d6224"/>
+            ${label ? `<line x1="96" y1="${ty - size - 34}" x2="136" y2="${ty - size - 34}" stroke="#a8832f" stroke-width="1.5"/><text x="152" y="${ty - size - 28}" font-family="Jost, sans-serif" font-size="18" letter-spacing="5" fill="#a8832f">${xml(label)}</text>` : ''}
+            <text x="90" y="${ty}" font-family="'Cormorant Garamond', Georgia, serif" font-size="${size}" font-weight="300" fill="#1a1714" stroke="#faf7f0" stroke-width="10" paint-order="stroke">${l2 ? xml(l1) : `<tspan font-style="italic" font-weight="400" fill="#b8923a">${xml(l1)}</tspan>`}</text>
+            ${l2 ? `<text x="90" y="${ty + size * 0.95}" font-family="'Cormorant Garamond', Georgia, serif" font-size="${size}" font-style="italic" font-weight="400" fill="#b8923a" stroke="#faf7f0" stroke-width="10" paint-order="stroke">${xml(l2)}</text>` : ''}
+        </svg>`;
+    }
+
+    function generatedCover(entry) {
+        const fig = document.createElement('figure');
+        fig.className = 'card-media generated';
+        fig.innerHTML = coverSVG(entry.title, entry.tag || entry.label);
+        return fig;
+    }
 
     function collect() {
-        const texts = {}, links = {};
+        const texts = {}, links = {}, data = {};
         $$('[data-edit]').forEach(el => { texts[el.dataset.edit] = sanitize(el.innerHTML, isMulti(el)); });
-        $$('[data-edit-href]').forEach(el => { links[el.dataset.editHref] = el.getAttribute('href') || ''; });
-        const cards = $$('#cards .card').map(c => ({
-            title: sanitize($('[data-field="title"]', c).innerHTML),
-            text: sanitize($('[data-field="text"]', c).innerHTML),
-            link: sanitize($('[data-field="link"]', c).innerHTML),
-            href: $('[data-field="link"]', c).getAttribute('href') || '#',
-            image: c.dataset.image || ''
-        }));
-        const contacts = $$('#contacts .contact-item').map(li => ({
-            label: sanitize($('[data-field="label"]', li).innerHTML),
-            value: sanitize($('[data-field="value"]', li).innerHTML),
-            href: $('[data-field="value"]', li).getAttribute('href') || ''
-        }));
-        return { texts, links, cards, contacts };
+        $$('[data-edit-href]').forEach(el => { links[el.dataset.editHref] = getHref(el); });
+        lists().forEach(list => {
+            data[list.dataset.list] = itemsOf(list).map(item => {
+                const o = {};
+                fieldsOf(item).forEach(f => {
+                    o[f.dataset.field] = sanitize(f.innerHTML, isMulti(f));
+                    if (f.hasAttribute('data-href')) o[f.dataset.field + 'Href'] = getHref(f);
+                });
+                if (list.hasAttribute('data-images')) o.image = item.dataset.image || '';
+                return o;
+            });
+        });
+        const hidden = $$('main > section[id][data-hidden]').map(sec => sec.id);
+        return { texts, links, lists: data, hidden };
+    }
+
+    function renderList(list, entries) {
+        const name = list.dataset.list;
+        itemsOf(list).forEach(i => i.remove());
+        entries.forEach(entry => {
+            const item = templates[name].cloneNode(true);
+            item.setAttribute('data-item', '');
+            item.classList.add('reveal', 'visible');
+            fieldsOf(item).forEach(f => {
+                const key = f.dataset.field;
+                if (typeof entry[key] === 'string') f.innerHTML = sanitize(entry[key], isMulti(f));
+                if (f.hasAttribute('data-href')) {
+                    const h = entry[key + 'Href'];
+                    setHref(f, typeof h === 'string' && safeHref(h) ? h : '#');
+                }
+            });
+            if (list.hasAttribute('data-images')) {
+                const image = typeof entry.image === 'string' && safeImg(entry.image) ? entry.image : '';
+                item.dataset.image = image;
+                const cover = list.hasAttribute('data-cover');
+                if (image) {
+                    const fig = document.createElement('figure');
+                    fig.className = 'card-media';
+                    const img = document.createElement('img');
+                    img.loading = 'lazy';
+                    img.alt = entry.title ? sanitize(entry.title).replace(/<[^>]+>/g, '') : '';
+                    img.src = fileUrl(image);
+                    img.addEventListener('error', () => {
+                        if (cover) { const g = generatedCover(entry); g.dataset.broken = ''; fig.replaceWith(g); if (editing()) addMediaTools(list, item); }
+                        else if (!editing()) fig.remove();
+                    }, { once: true });
+                    fig.appendChild(img);
+                    item.prepend(fig);
+                } else if (cover) {
+                    item.prepend(generatedCover(entry));
+                }
+            }
+            list.appendChild(item);
+        });
+        if (name === 'sections') updateCustomNav();
+    }
+
+    function updateCustomNav() {
+        const nav = $('#nav-links');
+        $$('.nav-custom', nav).forEach(a => a.remove());
+        itemsOf($('[data-list="sections"]')).forEach((sec, i) => {
+            const title = ($('[data-field="title"]', sec)?.textContent || $('[data-field="label"]', sec)?.textContent || 'Section').trim().slice(0, 40);
+            sec.id = 'section-' + (i + 1);
+            const a = document.createElement('a');
+            a.className = 'nav-custom';
+            a.href = '#' + sec.id;
+            a.textContent = title;
+            nav.insertBefore(a, $('a[href="#contact"]', nav));
+        });
+    }
+
+    function applyHidden(ids) {
+        const set = new Set(Array.isArray(ids) ? ids : []);
+        $$('main > section[id]:not([data-item])').forEach(sec => {
+            sec.toggleAttribute('data-hidden', set.has(sec.id));
+            $$(`#nav-links a[href="#${sec.id}"]`).forEach(a => a.toggleAttribute('data-hidden', set.has(sec.id)));
+        });
     }
 
     function apply(content) {
@@ -188,54 +341,13 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         });
         $$('[data-edit-href]').forEach(el => {
             const v = content.links?.[el.dataset.editHref];
-            if (typeof v === 'string' && safeHref(v)) el.setAttribute('href', v);
+            if (typeof v === 'string' && safeHref(v)) setHref(el, v);
         });
-        if (Array.isArray(content.cards)) renderCards(content.cards);
-        if (Array.isArray(content.contacts)) renderContacts(content.contacts);
-    }
-
-    function renderContacts(list) {
-        const ul = $('#contacts');
-        ul.innerHTML = '';
-        list.forEach(c => {
-            const li = document.createElement('li');
-            li.className = 'contact-item';
-            li.innerHTML = `<span class="contact-label" data-field="label"></span><a class="contact-value" data-field="value"></a>`;
-            $('[data-field="label"]', li).innerHTML = sanitize(c.label);
-            const a = $('[data-field="value"]', li);
-            a.innerHTML = sanitize(c.value);
-            if (c.href && safeHref(c.href)) a.setAttribute('href', c.href);
-            if (/^https?:/i.test(c.href || '')) { a.target = '_blank'; a.rel = 'noopener'; }
-            ul.appendChild(li);
+        lists().forEach(list => {
+            const entries = content.lists?.[list.dataset.list];
+            if (Array.isArray(entries)) renderList(list, entries);
         });
-    }
-
-    function renderCards(cards) {
-        const grid = $('#cards');
-        grid.innerHTML = '';
-        cards.forEach(c => {
-            const card = document.createElement('article');
-            card.className = 'card reveal visible';
-            const image = typeof c.image === 'string' && safeImg(c.image) ? c.image : '';
-            card.dataset.image = image;
-            card.innerHTML = `
-                ${image ? '<figure class="card-media"><img alt="" loading="lazy"></figure>' : ''}
-                <h3 data-field="title"></h3>
-                <p data-field="text"></p>
-                <a class="link" data-field="link"></a>`;
-            $('[data-field="title"]', card).innerHTML = sanitize(c.title);
-            $('[data-field="text"]', card).innerHTML = sanitize(c.text);
-            const link = $('[data-field="link"]', card);
-            link.innerHTML = sanitize(c.link);
-            link.setAttribute('href', safeHref(c.href) ? c.href : '#');
-            if (image) {
-                const img = $('.card-media img', card);
-                img.src = imgSrc(image);
-                img.alt = $('[data-field="title"]', card).textContent;
-                img.addEventListener('error', () => { if (!document.body.classList.contains('editing')) img.closest('figure')?.remove(); }, { once: true });
-            }
-            grid.appendChild(card);
-        });
+        applyHidden(content.hidden);
     }
 
     async function loadContent() {
@@ -247,216 +359,264 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
 
     function setEditing(on) {
         document.body.classList.toggle('editing', on);
-        $$('.href-chip, .card-tools, .media-tools, .card-media.placeholder').forEach(x => x.remove());
-        $$('.contact-tools').forEach(x => x.remove());
-        $$('[data-edit], #cards [data-field], #contacts [data-field]').forEach(el => {
+        $$('.href-chip, .item-tools, .media-tools, .card-media.placeholder, .add-item, .section-toggle').forEach(x => x.remove());
+        $$('[data-edit], [data-list] [data-field]').forEach(el => {
             if (on) { el.contentEditable = 'true'; el.spellcheck = true; }
             else el.removeAttribute('contenteditable');
         });
-        $('#btn-add-card').hidden = !on;
-        $('#btn-add-contact').hidden = !on;
         if (!on) { hideFormatBar(); return; }
 
-        $$('[data-edit-href], #cards [data-field="link"], #contacts [data-field="value"]').forEach(addHrefChip);
-        $$('#contacts .contact-item').forEach((li, i, all) => {
-            const tools = document.createElement('div');
-            tools.className = 'card-tools contact-tools';
-            tools.innerHTML = `
-                <button type="button" data-act="up" title="Monter" ${i === 0 ? 'disabled' : ''}>↑</button>
-                <button type="button" data-act="down" title="Descendre" ${i === all.length - 1 ? 'disabled' : ''}>↓</button>
-                <button type="button" data-act="del" class="del" title="Supprimer">✕</button>`;
-            tools.addEventListener('click', (e) => {
-                const act = e.target.closest('button')?.dataset.act;
-                if (act) contactAction(act, i);
-            });
-            li.appendChild(tools);
-        });
-        $$('#cards .card').forEach((card, i, all) => {
-            const tools = document.createElement('div');
-            tools.className = 'card-tools';
-            tools.innerHTML = `
-                <button type="button" data-act="left" title="Déplacer avant" ${i === 0 ? 'disabled' : ''}>←</button>
-                <button type="button" data-act="right" title="Déplacer après" ${i === all.length - 1 ? 'disabled' : ''}>→</button>
-                <button type="button" data-act="del" class="del" title="Supprimer la carte">✕</button>`;
-            tools.addEventListener('click', (e) => {
-                const act = e.target.closest('button')?.dataset.act;
-                if (act) cardAction(act, i);
-            });
-            card.prepend(tools);
+        $$('[data-edit-href], [data-list] [data-href]').forEach(addHrefChip);
 
-            const media = $('.card-media', card);
-            if (media) {
-                const mt = document.createElement('div');
-                mt.className = 'media-tools';
-                mt.innerHTML = `<button type="button" data-img="pick">Changer l’image</button><button type="button" data-img="remove" class="del">Retirer</button>`;
-                media.appendChild(mt);
-            } else {
-                const ph = document.createElement('button');
-                ph.type = 'button';
-                ph.className = 'card-media placeholder';
-                ph.dataset.img = 'pick';
-                ph.innerHTML = '<span>+ Ajouter une image</span>';
-                tools.after(ph);
-            }
-            card.addEventListener('click', (e) => {
-                const act = e.target.closest('[data-img]')?.dataset.img;
-                if (act === 'pick') pickImage(i);
-                if (act === 'remove') setCardImage(i, '');
+        $$('main > section[id]:not([data-item]):not(#accueil)').forEach(sec => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'section-toggle';
+            b.textContent = sec.hasAttribute('data-hidden') ? '👁 Afficher la section' : 'Masquer la section';
+            b.addEventListener('click', () => {
+                const hidden = collect().hidden;
+                const i = hidden.indexOf(sec.id);
+                if (i >= 0) hidden.splice(i, 1); else hidden.push(sec.id);
+                applyHidden(hidden);
+                setEditing(true);
+                changed();
             });
+            sec.prepend(b);
         });
+
+        lists().forEach(list => {
+            const items = itemsOf(list);
+            const row = getComputedStyle(list).display.includes('grid') || list.classList.contains('chips') || list.classList.contains('docs');
+            const onlyDel = list.dataset.tools === 'del';
+            items.forEach((item, i) => {
+                const tools = document.createElement('div');
+                tools.className = 'item-tools';
+                tools.innerHTML = (onlyDel ? '' : `
+                    <button type="button" data-act="prev" title="Déplacer avant" ${i === 0 ? 'disabled' : ''}>${row ? '←' : '↑'}</button>
+                    <button type="button" data-act="next" title="Déplacer après" ${i === items.length - 1 ? 'disabled' : ''}>${row ? '→' : '↓'}</button>`)
+                    + `<button type="button" data-act="del" class="del" title="Supprimer">✕</button>`;
+                tools.addEventListener('click', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    const act = e.target.closest('button')?.dataset.act;
+                    if (act) itemAction(list, act, i);
+                });
+                if (item.matches('[data-field]')) item.after(tools); else item.appendChild(tools);
+
+                if (list.hasAttribute('data-images')) {
+                    addMediaTools(list, item);
+                    item.onclick = (e) => {
+                        const act = e.target.closest('[data-img]')?.dataset.img;
+                        if (act === 'pick') pickFile('image', (id) => setItemImage(list, i, id));
+                        if (act === 'remove') setItemImage(list, i, '');
+                    };
+                }
+            });
+
+            const add = document.createElement('button');
+            add.type = 'button';
+            add.className = 'btn add-item';
+            add.textContent = list.dataset.add || '+ Ajouter';
+            add.addEventListener('click', () => addItem(list));
+            list.after(add);
+        });
+    }
+
+    function addMediaTools(list, item) {
+        $$('.media-tools, .card-media.placeholder', item).forEach(x => x.remove());
+        const media = $('.card-media', item);
+        if (media) {
+            const mt = document.createElement('div');
+            mt.className = 'media-tools';
+            mt.innerHTML = media.classList.contains('generated') && !media.hasAttribute('data-broken')
+                ? `<button type="button" data-img="pick">+ Ajouter ta propre image</button>`
+                : `<button type="button" data-img="pick">Changer l’image</button><button type="button" data-img="remove" class="del">Retirer</button>`;
+            media.appendChild(mt);
+        } else {
+            const ph = document.createElement('button');
+            ph.type = 'button';
+            ph.className = 'card-media placeholder';
+            ph.dataset.img = 'pick';
+            ph.innerHTML = '<span>+ Ajouter une image</span>';
+            item.prepend(ph);
+        }
+    }
+
+    function addHrefChip(el) {
+        const wrap = document.createElement('span');
+        wrap.className = 'href-chip';
+        const linkBtn = document.createElement('button');
+        linkBtn.type = 'button';
+        const show = () => {
+            const h = getHref(el) || '#';
+            linkBtn.textContent = '🔗 ' + (isPending(h) ? (pending[h]?.name || 'fichier') : h);
+            linkBtn.title = 'Modifier le lien';
+        };
+        show();
+        linkBtn.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const v = prompt('Adresse du lien (https://…, mailto:…, tel:…, #section)', isPending(getHref(el)) ? '' : getHref(el));
+            if (v === null) return;
+            if (!safeHref(v) || isPending(v)) { toast('Adresse invalide : elle doit commencer par https://, mailto:, tel:, # ou /', true); return; }
+            setHref(el, v.trim());
+            show();
+            changed();
+        });
+        wrap.appendChild(linkBtn);
+        if (el.hasAttribute('data-file')) {
+            const fileBtn = document.createElement('button');
+            fileBtn.type = 'button';
+            fileBtn.textContent = '📄 Fichier';
+            fileBtn.title = 'Importer un fichier (PDF ou image)';
+            fileBtn.addEventListener('click', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                pickFile('file', (id) => { setHref(el, id); show(); changed(); });
+            });
+            wrap.appendChild(fileBtn);
+        }
+        el.after(wrap);
+    }
+
+    function itemAction(list, act, i) {
+        const name = list.dataset.list;
+        const entries = collect().lists[name];
+        if (act === 'prev' && i > 0) [entries[i - 1], entries[i]] = [entries[i], entries[i - 1]];
+        if (act === 'next' && i < entries.length - 1) [entries[i + 1], entries[i]] = [entries[i], entries[i + 1]];
+        if (act === 'del') {
+            if (!confirm('Supprimer cet élément ?')) return;
+            entries.splice(i, 1);
+        }
+        renderList(list, entries);
+        setEditing(true);
+        changed();
+    }
+
+    function addItem(list) {
+        const name = list.dataset.list;
+        const entries = collect().lists[name];
+        const fresh = {};
+        fieldsOf(templates[name]).forEach(f => {
+            fresh[f.dataset.field] = sanitize(f.innerHTML, isMulti(f));
+            if (f.hasAttribute('data-href')) fresh[f.dataset.field + 'Href'] = f.getAttribute('href') || '#';
+        });
+        if (list.hasAttribute('data-images')) fresh.image = '';
+        entries.push(fresh);
+        renderList(list, entries);
+        setEditing(true);
+        changed();
+        const last = itemsOf(list).pop();
+        last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const first = $('[data-field="title"]', last) || fieldsOf(last)[0];
+        if (first) { first.focus(); document.getSelection().selectAllChildren(first); }
+    }
+
+    function setItemImage(list, i, value) {
+        const entries = collect().lists[list.dataset.list];
+        if (!entries[i]) return;
+        entries[i].image = value;
+        renderList(list, entries);
+        setEditing(true);
+        changed();
     }
 
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
-    fileInput.accept = 'image/*';
     fileInput.hidden = true;
     document.body.appendChild(fileInput);
-    let pickingFor = -1;
+    let onPicked = null, pickKind = 'image';
 
-    function pickImage(i) {
-        pickingFor = i;
+    function pickFile(kind, cb) {
+        pickKind = kind;
+        onPicked = cb;
+        fileInput.accept = kind === 'image' ? 'image/*' : '.pdf,application/pdf,image/*';
         fileInput.value = '';
         fileInput.click();
     }
 
     fileInput.addEventListener('change', async () => {
         const file = fileInput.files[0];
-        if (!file || pickingFor < 0) return;
+        if (!file || !onPicked) return;
         try {
-            const out = await processImage(file);
+            let entry;
+            const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name) || String.fromCharCode(...head) === '%PDF-';
+            if (isPdf) {
+                if (pickKind === 'image') throw new Error('Choisis une image (JPG, PNG, WebP…), pas un PDF.');
+                if (file.size > 10 * 1024 * 1024) throw new Error('Fichier trop lourd (10 Mo maximum).');
+                entry = { blob: new Blob([file], { type: 'application/pdf' }), ext: 'pdf', name: file.name, folder: 'docs' };
+            } else if (file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(file.name)) {
+                entry = { ...(await processImage(file)), name: file.name, folder: pickKind === 'image' ? 'images' : 'docs' };
+            } else throw new Error('Formats acceptés : PDF ou image.');
+            entry.url = URL.createObjectURL(entry.blob);
             const id = 'pending:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-            pendingImages[id] = out;
-            setCardImage(pickingFor, id);
+            pending[id] = entry;
+            onPicked(id);
         } catch (e) {
             toast(e.message, true);
         }
     });
 
-    function setCardImage(i, value) {
-        const cards = collect().cards;
-        if (!cards[i]) return;
-        cards[i].image = value;
-        renderCards(cards);
-        setEditing(true);
-        changed();
-    }
-
     function processImage(file) {
         return new Promise((resolve, reject) => {
-            if (!file.type.startsWith('image/')) return reject(new Error('Ce fichier n’est pas une image.'));
             const url = URL.createObjectURL(file);
             const img = new Image();
             img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible.')); };
             img.onload = () => {
                 URL.revokeObjectURL(url);
-                const scale = Math.min(1, 1280 / img.naturalWidth);
+                const scale = Math.min(1, 1600 / img.naturalWidth);
                 const c = document.createElement('canvas');
                 c.width = Math.round(img.naturalWidth * scale);
                 c.height = Math.round(img.naturalHeight * scale);
                 c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                let dataUrl = c.toDataURL('image/webp', 0.86), ext = 'webp';
-                if (!dataUrl.startsWith('data:image/webp')) { dataUrl = c.toDataURL('image/jpeg', 0.88); ext = 'jpg'; }
-                c.toBlob((blob) => blob ? resolve({ blob, dataUrl, ext }) : reject(new Error('Conversion impossible.')),
-                    ext === 'webp' ? 'image/webp' : 'image/jpeg', ext === 'webp' ? 0.86 : 0.88);
+                const webp = c.toDataURL('image/webp', 0.86).startsWith('data:image/webp');
+                c.toBlob((blob) => blob ? resolve({ blob, ext: webp ? 'webp' : 'jpg' }) : reject(new Error('Conversion impossible.')),
+                    webp ? 'image/webp' : 'image/jpeg', webp ? 0.86 : 0.88);
             };
             img.src = url;
         });
     }
 
-    async function uploadPendingImages(content) {
-        for (const card of content.cards) {
-            if (!card.image.startsWith('pending:')) continue;
-            const img = pendingImages[card.image];
-            if (!img) { card.image = ''; continue; }
-            const slug = (card.title.replace(/<[^>]+>/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'carte').slice(0, 40);
-            const path = `cards/${slug}-${Date.now().toString(36)}.${img.ext}`;
-            const { error } = await sb.storage.from(BUCKET).upload(path, img.blob, {
-                contentType: img.blob.type, cacheControl: '31536000', upsert: false
+    const slugify = (s) => (String(s || '').replace(/<[^>]+>/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'fichier').slice(0, 40);
+
+    async function uploadPending(content) {
+        const urls = {};
+        const upload = async (id, hint) => {
+            if (urls[id]) return urls[id];
+            const f = pending[id];
+            if (!f) return '';
+            const path = `${f.folder}/${slugify(hint || f.name.replace(/\.[^.]+$/, ''))}-${Date.now().toString(36)}.${f.ext}`;
+            const { error } = await sb.storage.from(BUCKET).upload(path, f.blob, {
+                contentType: f.ext === 'pdf' ? 'application/pdf' : (f.blob.type || 'image/webp'), cacheControl: '31536000', upsert: false
             });
-            if (error) throw error;
-            card.image = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+            if (error) {
+                const msg = error.message || String(error);
+                const hint = /mime|type|not supported|not allowed|too large|exceed|size/i.test(msg)
+                    ? ' — relance le fichier supabase/setup.sql à jour dans le SQL Editor (il autorise les PDF), puis réessaie.'
+                    : /row-level|security|unauthor|permission/i.test(msg) ? ' — accès au stockage refusé : relance supabase/setup.sql à jour.' : '';
+                throw Object.assign(new Error(`Envoi de « ${f.name} » refusé par Supabase : ${msg}${hint}`), { upload: true });
+            }
+            return (urls[id] = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
+        };
+        for (const [k, v] of Object.entries(content.links)) if (isPending(v)) content.links[k] = await upload(v, content.texts[k] || k);
+        for (const entries of Object.values(content.lists)) {
+            for (const e of entries) {
+                for (const [k, v] of Object.entries(e)) if (isPending(v)) e[k] = await upload(v, e.title || e.name || e.label);
+            }
         }
         return content;
     }
 
-    async function cleanupImages(content) {
-        const { data: files, error } = await sb.storage.from(BUCKET).list('cards', { limit: 1000 });
-        if (error || !files) return;
-        const used = new Set(content.cards.map(c => c.image));
-        const unused = files
-            .filter(f => f.name && !f.name.startsWith('.'))
-            .map(f => `cards/${f.name}`)
-            .filter(path => !used.has(sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl));
-        if (unused.length) await sb.storage.from(BUCKET).remove(unused);
-    }
-
-    function addHrefChip(el) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'href-chip';
-        const show = () => { chip.textContent = '🔗 ' + (el.getAttribute('href') || '#'); chip.title = 'Modifier le lien : ' + (el.getAttribute('href') || '#'); };
-        show();
-        chip.addEventListener('click', () => {
-            const v = prompt('Adresse du lien (https://…, mailto:…, tel:…, #section)', el.getAttribute('href') || '');
-            if (v === null) return;
-            if (!safeHref(v)) { toast('Adresse invalide : elle doit commencer par https://, #, / ou mailto:', true); return; }
-            el.setAttribute('href', v.trim());
-            show();
-            changed();
-        });
-        el.after(chip);
-    }
-
-    function cardAction(act, i) {
-        const content = collect();
-        const cards = content.cards;
-        if (act === 'left' && i > 0) [cards[i - 1], cards[i]] = [cards[i], cards[i - 1]];
-        if (act === 'right' && i < cards.length - 1) [cards[i + 1], cards[i]] = [cards[i], cards[i + 1]];
-        if (act === 'del') {
-            if (!confirm('Supprimer cette carte ?')) return;
-            cards.splice(i, 1);
+    async function cleanupFiles(content) {
+        const used = new Set();
+        const walk = (v) => { if (typeof v === 'string') used.add(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+        walk(content);
+        for (const folder of ['images', 'docs', 'cards']) {
+            const { data: files, error } = await sb.storage.from(BUCKET).list(folder, { limit: 1000 });
+            if (error || !files) continue;
+            const unused = files.filter(f => f.name && !f.name.startsWith('.')).map(f => `${folder}/${f.name}`)
+                .filter(p => !used.has(sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl));
+            if (unused.length) await sb.storage.from(BUCKET).remove(unused);
         }
-        renderCards(cards);
-        setEditing(true);
-        changed();
-    }
-
-    function contactAction(act, i) {
-        const list = collect().contacts;
-        if (act === 'up' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
-        if (act === 'down' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
-        if (act === 'del') {
-            if (!confirm('Supprimer ce contact ?')) return;
-            list.splice(i, 1);
-        }
-        renderContacts(list);
-        setEditing(true);
-        changed();
-    }
-
-    function addContact() {
-        const list = collect().contacts;
-        list.push({ label: 'Réseau', value: '@ton-pseudo', href: 'https://' });
-        renderContacts(list);
-        setEditing(true);
-        changed();
-        const label = $('[data-field="label"]', $$('#contacts .contact-item').pop());
-        label.focus();
-        document.getSelection().selectAllChildren(label);
-    }
-
-    function addCard() {
-        const cards = collect().cards;
-        cards.push({ title: 'Nouvelle carte', text: 'Ton texte ici.', link: 'En savoir plus →', href: '#', image: '' });
-        renderCards(cards);
-        setEditing(true);
-        changed();
-        const last = $$('#cards .card').pop();
-        last.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        const title = $('[data-field="title"]', last);
-        title.focus();
-        document.getSelection().selectAllChildren(title);
     }
 
     const isDirty = () => isAdmin && JSON.stringify(collect()) !== published;
@@ -483,22 +643,24 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         const btn = $('#btn-publish');
         btn.disabled = true; btn.textContent = 'Publication…';
         try {
-            const content = await uploadPendingImages(collect());
+            const content = await uploadPending(collect());
             const { error } = await sb.from('site_content')
                 .upsert({ id: CONTENT_ID, content, updated_at: new Date().toISOString() });
             if (error) throw error;
-            pendingImages = {};
-            renderCards(content.cards);
+            apply(content);
+            pending = {};
             setEditing(!preview);
             published = JSON.stringify(collect());
             toast('Publié ! Le site est à jour.');
-            cleanupImages(content).catch(() => {});
+            cleanupFiles(content).catch(() => {});
         } catch (e) {
             console.error('Publication refusée par Supabase :', e);
             const { data: { session } } = await sb.auth.getSession().catch(() => ({ data: {} }));
             if (!session) {
                 reloginKeepsDraft = true;
                 openLogin('Session expirée, reconnecte-toi.');
+            } else if (e.upload) {
+                toast(e.message, true);
             } else if (isAuthError(e)) {
                 toast('Supabase a refusé l’enregistrement (' + (e.message || e.code) + '). '
                     + 'Relance le fichier supabase/setup.sql à jour dans le SQL Editor, puis réessaie.', true);
@@ -516,6 +678,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         if (/invalid login credentials/i.test(m)) return 'Mot de passe incorrect.';
         if (/rate limit|too many/i.test(m)) return 'Trop d’essais, patiente quelques minutes.';
         if (/failed to fetch|network/i.test(m)) return 'Supabase est injoignable.';
+        if (/mime|not supported|payload too large|exceeded/i.test(m)) return 'Fichier refusé par le stockage : relance supabase/setup.sql à jour (PDF autorisés, 10 Mo max).';
         if (isAuthError(err)) return 'Accès refusé, reconnecte-toi.';
         return m;
     }
@@ -551,6 +714,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         if (isDirty() && !confirm('Tu as des modifications non publiées. Les abandonner ?')) return;
         try { await sb.auth.signOut(); } catch {}
         apply(JSON.parse(published));
+        pending = {};
         isAdmin = false;
         setEditing(false);
         $('#admin-bar').hidden = true;
@@ -582,7 +746,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     }
 
     document.addEventListener('selectionchange', () => {
-        if (!document.body.classList.contains('editing')) return hideFormatBar();
+        if (!editing()) return hideFormatBar();
         const sel = document.getSelection();
         if (!sel.rangeCount || sel.isCollapsed || !editableOf(sel.anchorNode)) return hideFormatBar();
         const rect = sel.getRangeAt(0).getBoundingClientRect();
@@ -600,14 +764,18 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         if (cmd === 'bold') document.execCommand('bold');
         if (cmd === 'clear') { document.execCommand('removeFormat'); document.execCommand('unlink'); }
         if (cmd === 'link') {
-            const url = prompt('Adresse du lien (https://…, #section, mailto:…)', 'https://');
-            if (url && safeHref(url)) document.execCommand('createLink', false, url.trim());
+            const url = prompt('Adresse du lien (https://…, mailto:…, #section)', 'https://');
+            if (url && safeHref(url) && !isPending(url)) document.execCommand('createLink', false, url.trim());
             else if (url) toast('Adresse invalide.', true);
         }
         changed();
     });
 
-    document.addEventListener('input', (e) => { if (editableOf(e.target)) changed(); });
+    document.addEventListener('input', (e) => {
+        if (!editableOf(e.target)) return;
+        changed();
+        if (e.target.closest('[data-list="sections"]')) updateCustomNav();
+    });
 
     document.addEventListener('paste', (e) => {
         if (!editableOf(e.target)) return;
@@ -626,17 +794,15 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     });
 
     document.addEventListener('click', (e) => {
-        if (!document.body.classList.contains('editing')) return;
+        if (!editing()) return;
         if (e.target.closest('main a, .site-header a, .site-footer a:not(.admin-door)')) e.preventDefault();
     }, true);
 
-    $('#btn-add-card').addEventListener('click', addCard);
-    $('#btn-add-contact').addEventListener('click', addContact);
     $('#btn-publish').addEventListener('click', publish);
     $('#btn-discard').addEventListener('click', () => {
         if (!confirm('Annuler toutes les modifications non publiées ?')) return;
         apply(JSON.parse(published));
-        pendingImages = {};
+        pending = {};
         setEditing(!preview);
         updateAdminBar();
     });
@@ -684,10 +850,15 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     window.addEventListener('hashchange', route);
     window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
-    document.documentElement.classList.remove('no-js');
     const year = $('#year');
     if (year) year.textContent = new Date().getFullYear();
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
+
+    lists().forEach(list => {
+        const tpl = $('template', list);
+        templates[list.dataset.list] = tpl.content.firstElementChild.cloneNode(true);
+        tpl.remove();
+    });
 
     drawCracks();
     let resizeTimer;
@@ -700,17 +871,19 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
 
     (async () => {
         try {
-            const content = await Promise.race([loadContent(), new Promise((_, no) => setTimeout(() => no(new Error('délai')), 3000))]);
-            apply(content);
-            if (!Array.isArray(content?.cards)) renderCards(collect().cards);
-            if (!Array.isArray(content?.contacts)) renderContacts(collect().contacts);
-        } catch (e) {
-            renderCards(collect().cards);
-            renderContacts(collect().contacts);
-            if (sb) console.warn('Contenu Supabase indisponible :', e.message);
+            const defaults = collect();
+            lists().forEach(list => renderList(list, defaults.lists[list.dataset.list]));
+            applyHidden([]);
+            try {
+                const content = await Promise.race([loadContent(), new Promise((_, no) => setTimeout(() => no(new Error('délai')), 3000))]);
+                apply(content);
+            } catch (e) {
+                if (sb) console.warn('Contenu Supabase indisponible :', e.message);
+            }
+            published = JSON.stringify(collect());
+        } finally {
+            showPage();
         }
-        published = JSON.stringify(collect());
-        document.documentElement.classList.remove('is-loading');
         initReveal();
         route();
     })();
