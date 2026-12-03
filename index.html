@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr" class="no-js is-loading">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouveau site · 遠空</title>
+    <meta name="description" content="Site de base au style kintsugi.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <svg class="cracks" id="cracks" aria-hidden="true"></svg>
+
+    <div class="admin-bar" id="admin-bar" hidden>
+        <div class="admin-bar-inner">
+            <span class="admin-badge">Mode admin</span>
+            <span class="admin-status" id="admin-status">—</span>
+            <button class="btn ghost" id="btn-preview">Aperçu visiteur</button>
+            <button class="btn" id="btn-discard" hidden>Annuler</button>
+            <button class="btn solid" id="btn-publish" disabled>Publier</button>
+            <button class="btn ghost" id="btn-logout">Déconnexion</button>
+        </div>
+    </div>
+
+    <div class="format-bar" id="format-bar" hidden>
+        <button type="button" data-cmd="italic" title="Italique doré"><em>I</em></button>
+        <button type="button" data-cmd="bold" title="Gras"><b>G</b></button>
+        <button type="button" data-cmd="link" title="Lien">Lien</button>
+        <button type="button" data-cmd="clear" title="Enlever la mise en forme">✕</button>
+    </div>
+
+    <header class="site-header" id="top">
+        <div class="container nav">
+            <a href="#top" class="brand" data-edit="brand">遠空</a>
+
+            <button class="nav-toggle" id="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-links">
+                <span></span><span></span>
+            </button>
+
+            <nav class="nav-links" id="nav-links">
+                <a href="#accueil" data-edit="nav.home">Accueil</a>
+                <a href="#elements" data-edit="nav.elements">Éléments</a>
+                <a href="#apropos" data-edit="nav.about">À propos</a>
+                <a href="#contact" data-edit="nav.contact">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="hero container" id="accueil">
+            <p class="label" data-edit="hero.label">遠空 &nbsp;·&nbsp; Nouveau site</p>
+            <h1 data-edit="hero.title">Le titre de<br><em>ton site</em></h1>
+            <p class="lead" data-edit="hero.lead">
+                Une base propre pour démarrer : la même palette parchemin, encre et or que le portfolio,
+                les mêmes typographies, et des éléments prêts à l’emploi.
+            </p>
+            <div class="actions">
+                <a href="#elements" class="btn solid" data-edit="hero.btn1" data-edit-href="hero.btn1">Découvrir</a>
+                <a href="#contact" class="btn" data-edit="hero.btn2" data-edit-href="hero.btn2">Me contacter</a>
+            </div>
+        </section>
+
+        <div class="container"><div class="gold-rule"></div></div>
+
+        <section class="section container" id="elements">
+            <header class="section-head reveal">
+                <p class="label" data-edit="elements.label">Éléments</p>
+                <h2 data-edit="elements.title">Des blocs <em>réutilisables</em></h2>
+                <p class="muted" data-edit="elements.sub">Duplique une carte, change le texte, c’est prêt.</p>
+            </header>
+
+            <div class="grid" id="cards">
+                <article class="card reveal">
+                    <h3 data-field="title">Première carte</h3>
+                    <p data-field="text">Un court texte pour présenter une idée, un service ou un projet.</p>
+                    <a href="#" class="link" data-field="link">En savoir plus →</a>
+                </article>
+                <article class="card reveal">
+                    <h3 data-field="title">Deuxième carte</h3>
+                    <p data-field="text">La bordure s’illumine d’un trait doré au survol, comme une fissure réparée.</p>
+                    <a href="#" class="link" data-field="link">En savoir plus →</a>
+                </article>
+                <article class="card reveal">
+                    <h3 data-field="title">Troisième carte</h3>
+                    <p data-field="text">La grille s’adapte toute seule : trois colonnes sur ordinateur, une sur téléphone.</p>
+                    <a href="#" class="link" data-field="link">En savoir plus →</a>
+                </article>
+            </div>
+            <button class="btn add-card" id="btn-add-card" hidden>+ Ajouter une carte</button>
+        </section>
+
+        <section class="section container split" id="apropos">
+            <div class="reveal">
+                <p class="label" data-edit="about.label">À propos</p>
+                <h2 data-edit="about.title">L’art de <em>réparer</em></h2>
+                <div class="prose" data-edit="about.text" data-multiline>
+                    <p>Le kintsugi est un art japonais qui répare les céramiques brisées avec de la laque
+                    saupoudrée d’or. Plutôt que de cacher les fissures, il les met en valeur.</p>
+                    <p>Remplace ce texte par le tien. Les paragraphes, titres et liens gardent automatiquement le style du site.</p>
+                </div>
+            </div>
+            <blockquote class="quote reveal">
+                <p data-edit="quote.text">« Les cicatrices racontent une histoire. »</p>
+                <cite data-edit="quote.cite">— Proverbe</cite>
+            </blockquote>
+        </section>
+
+        <div class="container"><div class="gold-rule"></div></div>
+
+        <section class="section container narrow" id="contact">
+            <header class="section-head reveal">
+                <p class="label" data-edit="contact.label">Contact</p>
+                <h2 data-edit="contact.title">Écris-<em>moi</em></h2>
+            </header>
+
+<p class="muted reveal contact-intro" data-edit="contact.intro">Une question, un projet ? Écris-moi, je te réponds vite.</p>
+
+            <ul class="contact-list reveal" id="contacts">
+                <li class="contact-item">
+                    <span class="contact-label" data-field="label">E-mail</span>
+                    <a class="contact-value" data-field="value" href="mailto:ton-email@exemple.com">ton-email@exemple.com</a>
+                </li>
+                <li class="contact-item">
+                    <span class="contact-label" data-field="label">Téléphone</span>
+                    <a class="contact-value" data-field="value" href="tel:+33600000000">06 00 00 00 00</a>
+                </li>
+                <li class="contact-item">
+                    <span class="contact-label" data-field="label">Instagram</span>
+                    <a class="contact-value" data-field="value" href="https://instagram.com/">@ton-pseudo</a>
+                </li>
+            </ul>
+            <button class="btn add-card" id="btn-add-contact" hidden>+ Ajouter un contact</button>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span data-edit="footer.text">Façonné avec soin par &nbsp;·&nbsp; <strong>遠空</strong></span>
+            &nbsp;·&nbsp; <span id="year"></span>
+            <a href="#admin" class="admin-door" id="admin-door">admin</a>
+        </div>
+    </footer>
+
+    <dialog id="dlg-login">
+        <form class="dlg" method="dialog" id="form-login">
+            <h2>Espace <em>admin</em></h2>
+            <p class="dlg-lead">Entre ton mot de passe pour modifier le site.</p>
+            <input id="admin-user" type="email" autocomplete="username" hidden tabindex="-1" aria-hidden="true">
+            <div class="field">
+                <label for="admin-pass">Mot de passe</label>
+                <input id="admin-pass" type="password" required autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <p class="form-error" id="login-error"></p>
+            <div class="dlg-actions">
+                <button type="button" class="btn ghost" id="login-cancel">Retour au site</button>
+                <button type="submit" class="btn solid" id="login-submit">Se connecter</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" defer></script>
+    <script src="script.js" defer></script>
+</body>
+</html>
