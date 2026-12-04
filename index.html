@@ -22,6 +22,12 @@
         <div class="admin-bar-inner">
             <span class="admin-badge">Mode admin</span>
             <span class="admin-status" id="admin-status">—</span>
+            <label class="theme-pick">Thème
+                <select id="theme-select">
+                    <option value="kintsugi">Kintsugi</option>
+                    <option value="nuit">Nuit · orange &amp; violet</option>
+                </select>
+            </label>
             <button class="btn ghost" id="btn-preview">Aperçu visiteur</button>
             <button class="btn" id="btn-discard" hidden>Annuler</button>
             <button class="btn solid" id="btn-publish" disabled>Publier</button>
@@ -67,7 +73,7 @@
             </p>
             <div class="actions">
                 <a href="#realisations" class="btn solid" data-edit="hero.btn1" data-edit-href="hero.btn1">Mes réalisations</a>
-                <a href="#" class="btn" data-edit="hero.btn2" data-edit-href="hero.btn2" data-file target="_blank" rel="noopener">Mon CV</a>
+                <a href="cv/cv-enzo-perdu-{theme}.pdf" class="btn" data-cv data-edit="hero.btn2" data-edit-href="hero.btn2" data-file target="_blank" rel="noopener">Mon CV</a>
             </div>
         </section>
 
@@ -208,7 +214,7 @@
                     <a class="doc" data-field="title" data-href data-file href="#" target="_blank" rel="noopener">Nouveau document</a>
                 </template>
                 <a class="doc" data-item data-field="title" data-href data-file href="#" target="_blank" rel="noopener">Tableau de synthèse (épreuve E5)</a>
-                <a class="doc" data-item data-field="title" data-href data-file href="#" target="_blank" rel="noopener">Curriculum vitæ</a>
+                <a class="doc" data-item data-field="title" data-href data-file href="cv/cv-enzo-perdu-{theme}.pdf" target="_blank" rel="noopener">Curriculum vitæ</a>
                 <a class="doc" data-item data-field="title" data-href data-file href="#" target="_blank" rel="noopener">Attestations de stage</a>
             </div>
         </section>

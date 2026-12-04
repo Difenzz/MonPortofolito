@@ -9,6 +9,8 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+    const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
     function drawCracks() {
         const svg = $('#cracks');
         if (!svg) return;
@@ -43,12 +45,16 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         svg.innerHTML = `
             <defs>
                 <linearGradient id="crack-gold" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#e6c97a"/>
-                    <stop offset=".5" stop-color="#c9a84c"/>
-                    <stop offset="1" stop-color="#e6c97a"/>
+                    <stop offset="0" stop-color="${cssVar('--crack-1')}"/>
+                    <stop offset=".5" stop-color="${cssVar('--crack-2')}"/>
+                    <stop offset="1" stop-color="${cssVar('--crack-3')}"/>
                 </linearGradient>
+                <filter id="crack-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
             </defs>
-            <g fill="none" stroke="url(#crack-gold)" stroke-linecap="round" stroke-linejoin="round" opacity=".38">
+            ${cssVar('--crack-glow') === '1' ? `<g class="glow" fill="none" stroke="url(#crack-gold)" stroke-linecap="round" stroke-linejoin="round" filter="url(#crack-glow)">
+                ${paths.map(p => `<path d="${p.d}" stroke-width="${(p.width * 4).toFixed(2)}"/>`).join('')}
+            </g>` : ''}
+            <g fill="none" stroke="url(#crack-gold)" stroke-linecap="round" stroke-linejoin="round" opacity="${cssVar('--crack-opacity') || 0.38}">
                 ${paths.map((p, i) => `<path d="${p.d}" stroke-width="${p.width.toFixed(2)}" style="animation-delay:${(i * 0.05).toFixed(2)}s"/>`).join('')}
             </g>`;
 
@@ -125,10 +131,11 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     let preview = false;
     let reloginKeepsDraft = false;
     const templates = {};
+    const previewTheme = new URLSearchParams(location.search).get('theme');
 
     const editing = () => document.body.classList.contains('editing');
     const isPending = (u) => /^pending:[\w-]+$/.test(u || '');
-    const safeHref = (h) => /^(https?:\/\/|mailto:|tel:|#|\/)/i.test(String(h || '').trim()) || isPending(h) || /^[\w\-./]+\.(pdf|webp|jpe?g|png)$/i.test(h || '');
+    const safeHref = (h) => /^(https?:\/\/|mailto:|tel:|#|\/)/i.test(String(h || '').trim()) || isPending(h) || /^[\w\-./{}]+\.(pdf|webp|jpe?g|png)$/i.test(h || '');
     const safeImg = (u) => /^https:\/\/[^\s"'<>]+$/i.test(u) || /^[\w\-./]+\.(webp|jpe?g|png|gif|avif|svg)$/i.test(u) || isPending(u);
     const fileUrl = (u) => isPending(u) ? (pending[u]?.url || '#') : u;
     const isMulti = (el) => el.hasAttribute('data-multiline');
@@ -171,10 +178,14 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     const itemsOf = (list) => [...list.children].filter(c => c.hasAttribute('data-item'));
     const fieldsOf = (item) => [...(item.matches('[data-field]') ? [item] : []), ...$$('[data-field]', item)];
 
+    const CV_PATH = 'cv/cv-enzo-perdu-{theme}.pdf';
+    const isCv = (el) => el.hasAttribute('data-cv') || (el.classList.contains('doc') && /curriculum|(^|[^a-z])cv([^a-z]|$)/i.test(el.textContent));
+
     function setHref(el, href) {
         el.dataset.hrefValue = href;
-        el.setAttribute('href', fileUrl(href));
-        if (/^https?:/i.test(href) || isPending(href) || /\.(pdf|webp|jpe?g|png)$/i.test(href)) { el.target = '_blank'; el.rel = 'noopener'; }
+        const target = isCv(el) ? CV_PATH : href;
+        el.setAttribute('href', fileUrl(target).replace(/\{theme\}/g, theme));
+        if (/^https?:/i.test(target) || isPending(target) || /\.(pdf|webp|jpe?g|png)$/i.test(target)) { el.target = '_blank'; el.rel = 'noopener'; }
         else { el.removeAttribute('target'); el.removeAttribute('rel'); }
     }
     const getHref = (el) => el.dataset.hrefValue ?? el.getAttribute('href') ?? '';
@@ -220,27 +231,28 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         const size = Math.round(Math.max(56, Math.min(128, 1500 / Math.max(longest, 6))));
         const ty = l2 ? 400 - size * 0.2 : 440;
         const layer = (stroke, extra, wf) => cracks.map(c => `<path d="${c.d}" stroke-width="${wf(c.w).toFixed(2)}"${extra}/>`).join('');
+        const v = (n) => cssVar(n);
         return `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${xml(text)}">
             <defs>
-                <radialGradient id="${uid}g" cx=".4" cy=".3" r="1"><stop offset="0" stop-color="#fffdf7"/><stop offset=".55" stop-color="#f6efe1"/><stop offset="1" stop-color="#e6dac2"/></radialGradient>
-                <linearGradient id="${uid}o" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1280" y2="800"><stop offset="0" stop-color="#8a6a22"/><stop offset=".2" stop-color="#e9cf7f"/><stop offset=".38" stop-color="#b8923a"/><stop offset=".55" stop-color="#f6e3a1"/><stop offset=".75" stop-color="#a8832f"/><stop offset="1" stop-color="#ecd38a"/></linearGradient>
-                <filter id="${uid}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".01" numOctaves="4" seed="${seed % 97}"/><feColorMatrix values="0 0 0 0 .6 0 0 0 0 .5 0 0 0 0 .3 0 0 0 .14 0"/></filter>
+                <radialGradient id="${uid}g" cx=".4" cy=".3" r="1"><stop offset="0" stop-color="${v('--cover-bg-1')}"/><stop offset=".55" stop-color="${v('--cover-bg-2')}"/><stop offset="1" stop-color="${v('--cover-bg-3')}"/></radialGradient>
+                <linearGradient id="${uid}o" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1280" y2="800"><stop offset="0" stop-color="${v('--metal-1')}"/><stop offset=".2" stop-color="${v('--metal-2')}"/><stop offset=".38" stop-color="${v('--metal-3')}"/><stop offset=".55" stop-color="${v('--metal-4')}"/><stop offset=".75" stop-color="${v('--metal-5')}"/><stop offset="1" stop-color="${v('--metal-6')}"/></linearGradient>
+                <filter id="${uid}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".01" numOctaves="4" seed="${seed % 97}"/><feColorMatrix values="0 0 0 0 .6 0 0 0 0 .5 0 0 0 0 .3 0 0 0 ${v('--cover-noise') || 0.14} 0"/></filter>
                 <filter id="${uid}b"><feGaussianBlur stdDeviation="3"/></filter>
             </defs>
             <rect width="1280" height="800" fill="url(#${uid}g)"/>
             <rect width="1280" height="800" filter="url(#${uid}n)"/>
-            <g fill="none" stroke="rgba(150,120,70,.2)" stroke-width=".8">${hair}</g>
+            <g fill="none" stroke="${v('--cover-hair')}" stroke-width=".8">${hair}</g>
             <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <g stroke="rgba(70,50,20,.4)" transform="translate(1.2 2)">${layer(0, '', w => w + 3)}</g>
-                <g stroke="#f2d27c" opacity=".3" filter="url(#${uid}b)">${layer(0, '', w => w + 5)}</g>
+                <g stroke="${v('--cover-shadow')}" transform="translate(1.2 2)">${layer(0, '', w => w + 3)}</g>
+                <g stroke="${v('--metal-glow')}" opacity="${v('--cover-glow') || 0.3}" filter="url(#${uid}b)">${layer(0, '', w => w + 5)}</g>
                 <g stroke="url(#${uid}o)">${layer(0, '', w => w)}</g>
-                <g stroke="#fff4cf" opacity=".75" transform="translate(-.5 -.7)">${layer(0, '', w => Math.max(0.5, w * 0.28))}</g>
+                <g stroke="${v('--metal-shine')}" opacity=".75" transform="translate(-.5 -.7)">${layer(0, '', w => Math.max(0.5, w * 0.28))}</g>
             </g>
-            <polygon points="${patch}" fill="rgba(70,50,20,.3)" transform="translate(1.5 2.5)"/>
-            <polygon points="${patch}" fill="url(#${uid}o)" stroke="#7d6224"/>
-            ${label ? `<line x1="96" y1="${ty - size - 34}" x2="136" y2="${ty - size - 34}" stroke="#a8832f" stroke-width="1.5"/><text x="152" y="${ty - size - 28}" font-family="Jost, sans-serif" font-size="18" letter-spacing="5" fill="#a8832f">${xml(label)}</text>` : ''}
-            <text x="90" y="${ty}" font-family="'Cormorant Garamond', Georgia, serif" font-size="${size}" font-weight="300" fill="#1a1714" stroke="#faf7f0" stroke-width="10" paint-order="stroke">${l2 ? xml(l1) : `<tspan font-style="italic" font-weight="400" fill="#b8923a">${xml(l1)}</tspan>`}</text>
-            ${l2 ? `<text x="90" y="${ty + size * 0.95}" font-family="'Cormorant Garamond', Georgia, serif" font-size="${size}" font-style="italic" font-weight="400" fill="#b8923a" stroke="#faf7f0" stroke-width="10" paint-order="stroke">${xml(l2)}</text>` : ''}
+            <polygon points="${patch}" fill="${v('--cover-shadow')}" transform="translate(1.5 2.5)"/>
+            <polygon points="${patch}" fill="url(#${uid}o)" stroke="${v('--patch-stroke')}"/>
+            ${label ? `<line x1="96" y1="${ty - size - 34}" x2="136" y2="${ty - size - 34}" stroke="${v('--cover-accent')}" stroke-width="1.5"/><text x="152" y="${ty - size - 28}" font-family="Jost, sans-serif" font-size="18" letter-spacing="5" fill="${v('--cover-accent')}">${xml(label)}</text>` : ''}
+            <text x="90" y="${ty}" font-family="'Cormorant Garamond', Georgia, serif" font-size="${size}" font-weight="300" fill="${v('--cover-ink')}" stroke="${v('--cover-halo')}" stroke-width="10" paint-order="stroke">${l2 ? xml(l1) : `<tspan font-style="italic" font-weight="400" fill="${v('--cover-accent')}">${xml(l1)}</tspan>`}</text>
+            ${l2 ? `<text x="90" y="${ty + size * 0.95}" font-family="'Cormorant Garamond', Georgia, serif" font-size="${size}" font-style="italic" font-weight="400" fill="${v('--cover-accent')}" stroke="${v('--cover-halo')}" stroke-width="10" paint-order="stroke">${xml(l2)}</text>` : ''}
         </svg>`;
     }
 
@@ -249,6 +261,26 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         fig.className = 'card-media generated';
         fig.innerHTML = coverSVG(entry.title, entry.tag || entry.label);
         return fig;
+    }
+
+    const THEMES = ['kintsugi', 'nuit'];
+    const THEME_COLORS = { kintsugi: '#faf7f0', nuit: '#0b0a0d' };
+    let theme = 'kintsugi';
+
+    function applyTheme(name, rerender = true) {
+        theme = THEMES.includes(name) ? name : 'kintsugi';
+        if (theme === 'kintsugi') delete document.documentElement.dataset.theme;
+        else document.documentElement.dataset.theme = theme;
+        $('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
+        $$('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(l => {
+            if (!l.dataset.base) l.dataset.base = l.getAttribute('href');
+            l.setAttribute('href', theme === 'kintsugi' ? l.dataset.base : `icons/${theme}/${l.dataset.base}`);
+        });
+        const sel = $('#theme-select');
+        if (sel) sel.value = theme;
+        drawCracks();
+        $$('[data-edit-href], [data-list] [data-href]').forEach(el => setHref(el, getHref(el)));
+        if (rerender) $$('[data-cover]').forEach(list => renderList(list, collect().lists[list.dataset.list]));
     }
 
     function collect() {
@@ -267,7 +299,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
             });
         });
         const hidden = $$('main > section[id][data-hidden]').map(sec => sec.id);
-        return { texts, links, lists: data, hidden };
+        return { texts, links, lists: data, hidden, theme };
     }
 
     function renderList(list, entries) {
@@ -289,7 +321,12 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
                 const image = typeof entry.image === 'string' && safeImg(entry.image) ? entry.image : '';
                 item.dataset.image = image;
                 const cover = list.hasAttribute('data-cover');
-                if (image) {
+                const builtIn = /^images\//.test(image) && theme !== 'kintsugi';
+                if (builtIn && cover) {
+                    const g = generatedCover(entry);
+                    g.dataset.broken = '';
+                    item.prepend(g);
+                } else if (image) {
                     const fig = document.createElement('figure');
                     fig.className = 'card-media';
                     const img = document.createElement('img');
@@ -348,6 +385,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
             if (Array.isArray(entries)) renderList(list, entries);
         });
         applyHidden(content.hidden);
+        if (typeof content.theme === 'string') applyTheme(previewTheme || content.theme);
     }
 
     async function loadContent() {
@@ -448,13 +486,13 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         linkBtn.type = 'button';
         const show = () => {
             const h = getHref(el) || '#';
-            linkBtn.textContent = '🔗 ' + (isPending(h) ? (pending[h]?.name || 'fichier') : h);
-            linkBtn.title = 'Modifier le lien';
+            linkBtn.textContent = isCv(el) ? '🔗 CV selon le thème (automatique)' : '🔗 ' + (isPending(h) ? (pending[h]?.name || 'fichier') : h);
+            linkBtn.title = isCv(el) ? 'Ce lien ouvre toujours le CV du thème actif (dossier cv/)' : 'Modifier le lien';
         };
         show();
         linkBtn.addEventListener('click', (e) => {
             e.preventDefault(); e.stopPropagation();
-            const v = prompt('Adresse du lien (https://…, mailto:…, tel:…, #section)', isPending(getHref(el)) ? '' : getHref(el));
+            const v = prompt('Adresse du lien (https://…, mailto:…, tel:…, #section)\nAstuce : {theme} est remplacé par le thème actif, ex. cv/cv-enzo-perdu-{theme}.pdf', isPending(getHref(el)) ? '' : getHref(el));
             if (v === null) return;
             if (!safeHref(v) || isPending(v)) { toast('Adresse invalide : elle doit commencer par https://, mailto:, tel:, # ou /', true); return; }
             setHref(el, v.trim());
@@ -635,8 +673,9 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         $('#btn-preview').textContent = preview ? 'Retour à l’édition' : 'Aperçu visiteur';
         $('#admin-status').innerHTML = preview
             ? 'Tu vois le site <b>comme un visiteur</b>' + (dirty ? ' (avec tes modifications)' : '')
-            : dirty ? '<b>Modifications non publiées</b> · clique sur un texte pour le modifier'
-                    : 'Connecté · <b>tout est publié</b> · clique sur un texte pour le modifier';
+            : dirty ? '<b>Modifications non publiées</b>'
+                    : 'Connecté · <b>tout est publié</b>';
+        $('#admin-status').title = 'Clique sur n’importe quel texte de la page pour le modifier';
     }
 
     async function publish() {
@@ -798,6 +837,12 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         if (e.target.closest('main a, .site-header a, .site-footer a:not(.admin-door)')) e.preventDefault();
     }, true);
 
+    $('#theme-select').addEventListener('change', (e) => {
+        applyTheme(e.target.value);
+        setEditing(!preview);
+        changed();
+    });
+
     $('#btn-publish').addEventListener('click', publish);
     $('#btn-discard').addEventListener('click', () => {
         if (!confirm('Annuler toutes les modifications non publiées ?')) return;
@@ -874,6 +919,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
             const defaults = collect();
             lists().forEach(list => renderList(list, defaults.lists[list.dataset.list]));
             applyHidden([]);
+            applyTheme(previewTheme || 'kintsugi');
             try {
                 const content = await Promise.race([loadContent(), new Promise((_, no) => setTimeout(() => no(new Error('délai')), 3000))]);
                 apply(content);
