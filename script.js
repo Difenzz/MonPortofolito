@@ -178,8 +178,18 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     const itemsOf = (list) => [...list.children].filter(c => c.hasAttribute('data-item'));
     const fieldsOf = (item) => [...(item.matches('[data-field]') ? [item] : []), ...$$('[data-field]', item)];
 
-    const CV_PATH = 'cv/cv-enzo-perdu-{theme}.pdf';
-    const isCv = (el) => el.hasAttribute('data-cv') || (el.classList.contains('doc') && /curriculum|(^|[^a-z])cv([^a-z]|$)/i.test(el.textContent));
+    const CV_PATH = 'cv-enzo-perdu-{theme}.pdf';
+    let cvAvailable = true;
+    const isCv = (el) => cvAvailable && (el.hasAttribute('data-cv') || (el.classList.contains('doc') && /curriculum|(^|[^a-z])cv([^a-z]|$)/i.test(el.textContent)));
+
+    async function checkCvFiles() {
+        const ok = await Promise.all(['kintsugi', 'nuit'].map(t =>
+            fetch(CV_PATH.replace('{theme}', t), { method: 'HEAD', cache: 'no-store' }).then(r => r.ok).catch(() => false)));
+        cvAvailable = ok.every(Boolean);
+        $$('[data-edit-href], [data-list] [data-href]').forEach(el => setHref(el, getHref(el)));
+        return cvAvailable;
+    }
+    let cvCheck = null;
 
     function setHref(el, href) {
         el.dataset.hrefValue = href;
@@ -274,7 +284,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         $('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
         $$('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(l => {
             if (!l.dataset.base) l.dataset.base = l.getAttribute('href');
-            l.setAttribute('href', theme === 'kintsugi' ? l.dataset.base : `icons/${theme}/${l.dataset.base}`);
+            l.setAttribute('href', theme === 'kintsugi' ? l.dataset.base : l.dataset.base.replace(/(\.\w+)$/, `-${theme}$1`));
         });
         const sel = $('#theme-select');
         if (sel) sel.value = theme;
@@ -321,7 +331,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
                 const image = typeof entry.image === 'string' && safeImg(entry.image) ? entry.image : '';
                 item.dataset.image = image;
                 const cover = list.hasAttribute('data-cover');
-                const builtIn = /^images\//.test(image) && theme !== 'kintsugi';
+                const builtIn = !/^https?:/i.test(image) && !isPending(image) && theme !== 'kintsugi';
                 if (builtIn && cover) {
                     const g = generatedCover(entry);
                     g.dataset.broken = '';
@@ -332,7 +342,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
                     const img = document.createElement('img');
                     img.loading = 'lazy';
                     img.alt = entry.title ? sanitize(entry.title).replace(/<[^>]+>/g, '') : '';
-                    img.src = fileUrl(image);
+                    img.src = fileUrl(image).replace(/^images\//, '');
                     img.addEventListener('error', () => {
                         if (cover) { const g = generatedCover(entry); g.dataset.broken = ''; fig.replaceWith(g); if (editing()) addMediaTools(list, item); }
                         else if (!editing()) fig.remove();
@@ -487,12 +497,12 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         const show = () => {
             const h = getHref(el) || '#';
             linkBtn.textContent = isCv(el) ? '🔗 CV selon le thème (automatique)' : '🔗 ' + (isPending(h) ? (pending[h]?.name || 'fichier') : h);
-            linkBtn.title = isCv(el) ? 'Ce lien ouvre toujours le CV du thème actif (dossier cv/)' : 'Modifier le lien';
+            linkBtn.title = isCv(el) ? 'Ce lien ouvre toujours le CV du thème actif (cv-enzo-perdu-kintsugi.pdf ou cv-enzo-perdu-nuit.pdf)' : 'Modifier le lien';
         };
         show();
         linkBtn.addEventListener('click', (e) => {
             e.preventDefault(); e.stopPropagation();
-            const v = prompt('Adresse du lien (https://…, mailto:…, tel:…, #section)\nAstuce : {theme} est remplacé par le thème actif, ex. cv/cv-enzo-perdu-{theme}.pdf', isPending(getHref(el)) ? '' : getHref(el));
+            const v = prompt('Adresse du lien (https://…, mailto:…, tel:…, #section)\nAstuce : {theme} est remplacé par le thème actif, ex. cv-enzo-perdu-{theme}.pdf', isPending(getHref(el)) ? '' : getHref(el));
             if (v === null) return;
             if (!safeHref(v) || isPending(v)) { toast('Adresse invalide : elle doit commencer par https://, mailto:, tel:, # ou /', true); return; }
             setHref(el, v.trim());
@@ -739,6 +749,9 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     }
 
     async function enterAdmin() {
+        if (cvCheck && !(await cvCheck)) {
+            setTimeout(() => toast('Tes CV sont introuvables sur ton site : mets en ligne cv-enzo-perdu-kintsugi.pdf et cv-enzo-perdu-nuit.pdf à côté de index.html. En attendant, « Mon CV » ouvre ton ancien lien.', true), 1500);
+        }
         try { apply(await loadContent()); } catch {}
         published = JSON.stringify(collect());
         isAdmin = true;
@@ -930,6 +943,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         } finally {
             showPage();
         }
+        cvCheck = checkCvFiles();
         initReveal();
         route();
     })();

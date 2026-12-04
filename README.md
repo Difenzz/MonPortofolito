@@ -37,28 +37,29 @@ Pour tester un thème sans rien publier : ajoute `?theme=nuit` (ou `?theme=kints
 
 ## CV
 
-Le dossier `cv/` contient ton CV en deux versions, une par thème :
-`cv-enzo-perdu-kintsugi.pdf` et `cv-enzo-perdu-nuit.pdf`.
-
+Ton CV existe en deux versions, une par thème : `cv-enzo-perdu-kintsugi.pdf` et `cv-enzo-perdu-nuit.pdf`.
 Le bouton « Mon CV », ainsi que tout document de la section Documents dont le nom contient « CV » ou « Curriculum »,
-ouvrent **toujours** le CV du thème actif, même si un autre lien avait été enregistré avant.
-Pour mettre à jour ton CV, remplace simplement les deux fichiers du dossier `cv/` (en gardant les mêmes noms).
+ouvrent toujours le CV du thème actif. Pour le mettre à jour, remplace simplement ces deux fichiers (mêmes noms).
 
 ## Fichiers
 
+Tous les fichiers sont à la racine, à côté de `index.html` (aucun dossier à créer) :
+
 ```
-index.html           la page
-style.css            le style (couleurs en haut du fichier)
-script.js            configuration Supabase en haut, puis tout le fonctionnement
-images/              les visuels de tes 3 premiers projets (thème Kintsugi)
-icons/               l'icône d'onglet de chaque thème
-cv/                  ton CV en PDF, une version par thème
-supabase/setup.sql   installation de la base (à lancer une fois, ou à relancer après une mise à jour)
+index.html, style.css, script.js         le site
+favicon.ico, favicon-32.png, apple-touch-icon.png                icônes d'onglet (thème Kintsugi)
+favicon-nuit.ico, favicon-32-nuit.png, apple-touch-icon-nuit.png icônes d'onglet (thème Nuit)
+cv-enzo-perdu-kintsugi.pdf, cv-enzo-perdu-nuit.pdf               ton CV dans chaque thème
+codecore.webp, st-pixel.webp, gta-heist-calculator.webp          images de tes projets (thème Kintsugi)
+setup.sql                                                        installation Supabase (pas besoin de le mettre en ligne)
 ```
+
+Sur GitHub : **Add file → Upload files**, sélectionne tous ces fichiers d'un coup, puis **Commit changes**.
+Vercel remet le site en ligne automatiquement.
 
 ## Mise en place Supabase
 
-1. **SQL Editor** → colle `supabase/setup.sql` → **Run**.
+1. **SQL Editor** → colle `setup.sql` → **Run**.
 2. **Authentication → Users → Add user → Create new user** : ton e-mail + un mot de passe que tu choisis,
    coche **Auto Confirm User**.
 3. Dans le SQL Editor, déclare-toi admin (avec ton e-mail) :
@@ -91,7 +92,7 @@ Les fichiers que tu retires sont effacés du stockage.
 
 ## En cas de problème
 
-- **« Supabase a refusé l'enregistrement »** ou **fichier refusé** : relance `supabase/setup.sql` à jour.
+- **« Supabase a refusé l'enregistrement »** ou **fichier refusé** : relance `setup.sql` à jour.
 - **« Ce compte n'est pas administrateur »** : refais l'étape 3 avec le bon e-mail.
 - **Mot de passe oublié** : Authentication → Users → ton compte → *Send password recovery*.
 
