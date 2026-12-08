@@ -132,6 +132,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     let reloginKeepsDraft = false;
     const templates = {};
     const previewTheme = new URLSearchParams(location.search).get('theme');
+    const previewAccent = (() => { const c = '#' + (new URLSearchParams(location.search).get('couleur') || '').replace(/^#/, ''); return /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : null; })();
 
     const editing = () => document.body.classList.contains('editing');
     const isPending = (u) => /^pending:[\w-]+$/.test(u || '');
@@ -179,22 +180,28 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     const fieldsOf = (item) => [...(item.matches('[data-field]') ? [item] : []), ...$$('[data-field]', item)];
 
     const CV_PATH = 'cv-enzo-perdu-{theme}.pdf';
-    let cvAvailable = true;
-    const isCv = (el) => cvAvailable && (el.hasAttribute('data-cv') || (el.classList.contains('doc') && /curriculum|(^|[^a-z])cv([^a-z]|$)/i.test(el.textContent)));
+    // CV présents sur le site, thème par thème (un CV manquant ne bloque que son thème)
+    const cvFound = { kintsugi: true, nuit: true, rouge: true };
+    const isCv = (el) => cvFound[assetTheme()] !== false && (el.hasAttribute('data-cv') || (el.classList.contains('doc') && /curriculum|(^|[^a-z])cv([^a-z]|$)/i.test(el.textContent)));
 
+    // Renvoie la liste des CV manquants (vide si tout va bien)
     async function checkCvFiles() {
-        const ok = await Promise.all(['kintsugi', 'nuit'].map(t =>
-            fetch(CV_PATH.replace('{theme}', t), { method: 'HEAD', cache: 'no-store' }).then(r => r.ok).catch(() => false)));
-        cvAvailable = ok.every(Boolean);
+        // Page ouverte depuis un dossier (file://) : le navigateur interdit la vérification, on suppose les CV présents
+        if (location.protocol === 'file:') return [];
+        const names = Object.keys(cvFound);
+        const ok = await Promise.all(names.map(t =>
+            fetch(CV_PATH.replace('{theme}', t), { method: 'HEAD', cache: 'no-store' }).then(r => r.ok).catch(() => null)));
+        // null = vérification impossible (réseau) : on garde le CV du thème
+        names.forEach((t, i) => { cvFound[t] = ok[i] !== false; });
         $$('[data-edit-href], [data-list] [data-href]').forEach(el => setHref(el, getHref(el)));
-        return cvAvailable;
+        return names.filter(t => !cvFound[t]);
     }
     let cvCheck = null;
 
     function setHref(el, href) {
         el.dataset.hrefValue = href;
-        const target = isCv(el) ? CV_PATH : href;
-        el.setAttribute('href', fileUrl(target).replace(/\{theme\}/g, theme));
+        const target = isCv(el) ? cvHref() : href;
+        el.setAttribute('href', fileUrl(target).replace(/\{theme\}/g, assetTheme()));
         if (/^https?:/i.test(target) || isPending(target) || /\.(pdf|webp|jpe?g|png)$/i.test(target)) { el.target = '_blank'; el.rel = 'noopener'; }
         else { el.removeAttribute('target'); el.removeAttribute('rel'); }
     }
@@ -273,21 +280,93 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         return fig;
     }
 
-    const THEMES = ['kintsugi', 'nuit'];
-    const THEME_COLORS = { kintsugi: '#faf7f0', nuit: '#0b0a0d' };
+    const THEMES = ['kintsugi', 'nuit', 'rouge', 'perso'];
+    const ACCENT_THEMES = ['rouge', 'perso'];
+    const THEME_COLORS = { kintsugi: '#faf7f0', nuit: '#0b0a0d', rouge: '#0a0909', perso: '#0a0909' };
+    const DEFAULT_ACCENT = '#00c2ff';
+    const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
     let theme = 'kintsugi';
+    let accent = DEFAULT_ACCENT;
+    // Les thèmes « Noir » réutilisent le CV et l'icône iOS du thème Nuit
+    // Fichiers propres à chaque thème (CV, icônes). « perso » part du thème Nuit recoloré.
+    const assetTheme = () => theme === 'perso' ? 'nuit' : theme;
+    // CV recoloré pour la couleur au choix : { color, url } (créé à la publication, stocké dans Supabase)
+    let cvPerso = null;
+    const cvHref = () => theme === 'perso' && cvPerso && cvPerso.color === accent ? cvPerso.url : CV_PATH;
+
+    // Une couleur choisie → 4 nuances (claire, normale, sombre, très claire) pour les dégradés
+    function accentPalette(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        let r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+            h *= 60;
+        }
+        s *= 100; l *= 100;
+        const L = Math.min(68, Math.max(48, l));          // assez lumineux pour rester lisible sur le noir
+        const toRgb = (hh, ss, ll) => {
+            ss /= 100; ll /= 100;
+            const k = (m) => (m + hh / 30) % 12, a = ss * Math.min(ll, 1 - ll);
+            const f = (m) => Math.round(255 * (ll - a * Math.max(-1, Math.min(k(m) - 3, 9 - k(m), 1))));
+            return [f(0), f(8), f(4)];
+        };
+        const shade = (dl, ds = 0) => '#' + toRgb(h, Math.min(100, s + ds), Math.min(94, Math.max(14, L + dl)))
+            .map(c => c.toString(16).padStart(2, '0')).join('');
+        const rgb = toRgb(h, s, L);
+        const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+        return {
+            '--acc-1': shade(12, 5), '--acc-2': shade(0), '--acc-3': shade(-24, 5), '--acc-hi': shade(32),
+            '--acc-rgb': rgb.join(', '), '--acc-text': lum > 0.6 ? '#0a0909' : '#ffffff'
+        };
+    }
+    const ROUGE = { acc1: '#ff5a5a', acc2: '#e11d2e', acc3: '#8b0a16' };
+    const recolorPalette = () => theme === 'rouge' ? ROUGE
+        : (p => ({ acc1: p['--acc-1'], acc2: p['--acc-2'], acc3: p['--acc-3'] }))(accentPalette(accent));
+
+    // Icônes de la couleur au choix : les icônes Nuit recolorées dans le navigateur
+    let iconToken = 0;
+    async function persoIcons() {
+        const token = ++iconToken;
+        if (!window.Recolor) return;
+        try {
+            const pal = recolorPalette();
+            const [small, big] = await Promise.all([
+                Recolor.recolorImageUrl('favicon-32-nuit.png', pal),
+                Recolor.recolorImageUrl('apple-touch-icon-nuit.png', pal)
+            ]);
+            if (token !== iconToken || theme !== 'perso') return;
+            $$('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(l => {
+                l.setAttribute('href', l.rel === 'apple-touch-icon' ? big : small);
+                if (l.rel !== 'apple-touch-icon') l.setAttribute('type', 'image/png');
+            });
+        } catch (e) { console.warn('Icône personnalisée impossible :', e.message); }
+    }
 
     function applyTheme(name, rerender = true) {
+        const root = document.documentElement;
         theme = THEMES.includes(name) ? name : 'kintsugi';
-        if (theme === 'kintsugi') delete document.documentElement.dataset.theme;
-        else document.documentElement.dataset.theme = theme;
+        if (theme === 'kintsugi') delete root.dataset.theme;
+        else root.dataset.theme = theme;
+        root.toggleAttribute('data-accent', ACCENT_THEMES.includes(theme));
+        const palette = accentPalette(accent);
+        Object.keys(palette).forEach(k => theme === 'perso' ? root.style.setProperty(k, palette[k]) : root.style.removeProperty(k));
         $('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
         $$('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(l => {
-            if (!l.dataset.base) l.dataset.base = l.getAttribute('href');
-            l.setAttribute('href', theme === 'kintsugi' ? l.dataset.base : l.dataset.base.replace(/(\.\w+)$/, `-${theme}$1`));
+            if (!l.dataset.base) { l.dataset.base = l.getAttribute('href'); l.dataset.type = l.getAttribute('type') || ''; }
+            l.setAttribute('href', theme === 'kintsugi' ? l.dataset.base : l.dataset.base.replace(/(\.\w+)$/, `-${assetTheme()}$1`));
+            if (l.dataset.type) l.setAttribute('type', l.dataset.type); else l.removeAttribute('type');
         });
+        if (theme === 'perso') persoIcons(); else iconToken++;
         const sel = $('#theme-select');
         if (sel) sel.value = theme;
+        const pick = $('#accent-pick');
+        if (pick) pick.hidden = theme !== 'perso';
+        const input = $('#accent-input');
+        if (input && input.value.toLowerCase() !== accent) input.value = accent;
         drawCracks();
         $$('[data-edit-href], [data-list] [data-href]').forEach(el => setHref(el, getHref(el)));
         if (rerender) $$('[data-cover]').forEach(list => renderList(list, collect().lists[list.dataset.list]));
@@ -309,7 +388,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
             });
         });
         const hidden = $$('main > section[id][data-hidden]').map(sec => sec.id);
-        return { texts, links, lists: data, hidden, theme };
+        return { texts, links, lists: data, hidden, theme, accent, cvPerso };
     }
 
     function renderList(list, entries) {
@@ -395,6 +474,9 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
             if (Array.isArray(entries)) renderList(list, entries);
         });
         applyHidden(content.hidden);
+        accent = previewAccent || (isHex(content.accent) ? content.accent.toLowerCase() : DEFAULT_ACCENT);
+        const cp = content.cvPerso;
+        cvPerso = cp && isHex(cp.color) && /^https:\/\/[^\s"'<>]+\.pdf$/i.test(cp.url || '') ? { color: cp.color.toLowerCase(), url: cp.url } : null;
         if (typeof content.theme === 'string') applyTheme(previewTheme || content.theme);
     }
 
@@ -497,7 +579,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         const show = () => {
             const h = getHref(el) || '#';
             linkBtn.textContent = isCv(el) ? '🔗 CV selon le thème (automatique)' : '🔗 ' + (isPending(h) ? (pending[h]?.name || 'fichier') : h);
-            linkBtn.title = isCv(el) ? 'Ce lien ouvre toujours le CV du thème actif (cv-enzo-perdu-kintsugi.pdf ou cv-enzo-perdu-nuit.pdf)' : 'Modifier le lien';
+            linkBtn.title = isCv(el) ? 'Ce lien ouvre toujours le CV du thème actif (cv-enzo-perdu-kintsugi.pdf, -nuit.pdf ou -rouge.pdf ; pour la couleur au choix, un CV recoloré est créé à la publication)' : 'Modifier le lien';
         };
         show();
         linkBtn.addEventListener('click', (e) => {
@@ -667,6 +749,9 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         }
     }
 
+    const isLocal = location.protocol === 'file:';
+    // Couleur au choix publiée mais CV pas encore créé dans cette couleur
+    const cvNeedsUpdate = () => theme === 'perso' && !isLocal && !(cvPerso && cvPerso.color === accent);
     const isDirty = () => isAdmin && JSON.stringify(collect()) !== published;
 
     let changeTimer;
@@ -678,14 +763,56 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     function updateAdminBar() {
         if (!isAdmin) return;
         const dirty = isDirty();
-        $('#btn-publish').disabled = !dirty;
+        $('#btn-publish').disabled = !dirty && !cvNeedsUpdate();
         $('#btn-discard').hidden = !dirty;
         $('#btn-preview').textContent = preview ? 'Retour à l’édition' : 'Aperçu visiteur';
         $('#admin-status').innerHTML = preview
             ? 'Tu vois le site <b>comme un visiteur</b>' + (dirty ? ' (avec tes modifications)' : '')
+            : cvNeedsUpdate() && !dirty ? '<b>CV à créer dans ta couleur</b> : clique sur Publier'
             : dirty ? '<b>Modifications non publiées</b>'
                     : 'Connecté · <b>tout est publié</b>';
         $('#admin-status').title = 'Clique sur n’importe quel texte de la page pour le modifier';
+    }
+
+    function loadPdfLib() {
+        if (window.PDFLib) return Promise.resolve(window.PDFLib);
+        return new Promise((resolve, reject) => {
+            const sc = document.createElement('script');
+            sc.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+            sc.onload = () => window.PDFLib ? resolve(window.PDFLib) : reject(new Error('pdf-lib indisponible'));
+            sc.onerror = () => reject(new Error('pdf-lib injoignable'));
+            document.head.appendChild(sc);
+        });
+    }
+
+    // Crée (si besoin) le CV dans la couleur choisie et l'envoie dans le stockage Supabase
+    async function ensurePersoCv(btn) {
+        if (cvPerso && cvPerso.color === accent) return cvPerso;
+        if (isLocal) {
+            setTimeout(() => toast('Site ouvert depuis ton dossier : Chrome interdit de lire le CV, il n’a donc pas été recoloré. Publie depuis ton site en ligne (ton-site/#admin) pour créer le CV dans ta couleur.', true), 3800);
+            return null;
+        }
+        if (!window.Recolor) {
+            setTimeout(() => toast('recolor.js est introuvable sur ton site : mets-le en ligne à côté de index.html, puis republie pour créer le CV dans ta couleur.', true), 3800);
+            return null;
+        }
+        try {
+            btn.textContent = 'Création du CV…';
+            const [PDFLib, res] = await Promise.all([loadPdfLib(), fetch(CV_PATH.replace('{theme}', 'nuit'), { cache: 'no-store' })]);
+            if (!res.ok) throw new Error('cv-enzo-perdu-nuit.pdf introuvable');
+            const bytes = await Recolor.recolorPdf(new Uint8Array(await res.arrayBuffer()), recolorPalette(), PDFLib);
+            const path = `docs/cv-enzo-perdu-${accent.slice(1)}-${Date.now().toString(36)}.pdf`;
+            const { error } = await sb.storage.from(BUCKET).upload(path, new Blob([bytes], { type: 'application/pdf' }), {
+                contentType: 'application/pdf', cacheControl: '31536000', upsert: false
+            });
+            if (error) throw error;
+            cvPerso = { color: accent, url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl };
+            return cvPerso;
+        } catch (e) {
+            console.error('CV personnalisé :', e);
+            setTimeout(() => toast('Le CV dans ta couleur n’a pas pu être créé (' + (e.message || e) + ') : « Mon CV » ouvre le CV Nuit en attendant.', true), 3800);
+            return null;
+        }
     }
 
     async function publish() {
@@ -693,6 +820,8 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         btn.disabled = true; btn.textContent = 'Publication…';
         try {
             const content = await uploadPending(collect());
+            content.cvPerso = theme === 'perso' ? await ensurePersoCv(btn) : null;
+            btn.textContent = 'Publication…';
             const { error } = await sb.from('site_content')
                 .upsert({ id: CONTENT_ID, content, updated_at: new Date().toISOString() });
             if (error) throw error;
@@ -749,8 +878,10 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
     }
 
     async function enterAdmin() {
-        if (cvCheck && !(await cvCheck)) {
-            setTimeout(() => toast('Tes CV sont introuvables sur ton site : mets en ligne cv-enzo-perdu-kintsugi.pdf et cv-enzo-perdu-nuit.pdf à côté de index.html. En attendant, « Mon CV » ouvre ton ancien lien.', true), 1500);
+        const missing = cvCheck ? await cvCheck : [];
+        if (missing.length) {
+            const files = missing.map(t => `cv-enzo-perdu-${t}.pdf`).join(', ');
+            setTimeout(() => toast(`CV introuvable sur ton site : ${files}. Mets-le en ligne à côté de index.html. En attendant, « Mon CV » ouvre ton ancien lien dans ce thème.`, true), 1500);
         }
         try { apply(await loadContent()); } catch {}
         published = JSON.stringify(collect());
@@ -856,6 +987,18 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
         changed();
     });
 
+    let accentFrame;
+    $('#accent-input').addEventListener('input', (e) => {
+        if (!isHex(e.target.value)) return;
+        accent = e.target.value.toLowerCase();
+        cancelAnimationFrame(accentFrame);
+        accentFrame = requestAnimationFrame(() => {
+            applyTheme('perso');
+            setEditing(!preview);
+            changed();
+        });
+    });
+
     $('#btn-publish').addEventListener('click', publish);
     $('#btn-discard').addEventListener('click', () => {
         if (!confirm('Annuler toutes les modifications non publiées ?')) return;
@@ -932,6 +1075,7 @@ const ADMIN_EMAIL = "enzo.perdu@outlook.fr";
             const defaults = collect();
             lists().forEach(list => renderList(list, defaults.lists[list.dataset.list]));
             applyHidden([]);
+            if (previewAccent) accent = previewAccent;
             applyTheme(previewTheme || 'kintsugi');
             try {
                 const content = await Promise.race([loadContent(), new Promise((_, no) => setTimeout(() => no(new Error('délai')), 3000))]);

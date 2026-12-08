@@ -32,14 +32,27 @@ couvertures des projets, icône d'onglet). Le changement est visible tout de sui
 |---|---|
 | Kintsugi | parchemin blanc, encre et or, fissures dorées (thème classique) |
 | Nuit | kintsugi sur fond noir, lignes lumineuses en dégradé orange → violet |
+| Noir · lignes rouges | fond noir, fissures et lignes rouges lumineuses, sans animation |
+| Noir · couleur au choix | comme le précédent, avec **ta couleur** : choisis-la dans le champ **Couleur** qui apparaît à côté du menu Thème |
 
-Pour tester un thème sans rien publier : ajoute `?theme=nuit` (ou `?theme=kintsugi`) à l'adresse du site.
+La couleur choisie est enregistrée avec **Publier**.
+
+Le logo (en-tête, icône d'onglet, icône iPhone) et le CV suivent la couleur :
+- **Noir · lignes rouges** : fichiers dédiés (`cv-enzo-perdu-rouge.pdf`, `favicon-rouge.ico`, `favicon-32-rouge.png`, `apple-touch-icon-rouge.png`).
+- **Noir · couleur au choix** : les icônes sont recolorées directement par le navigateur. Le CV est créé dans ta couleur
+  quand tu cliques sur **Publier** (à partir de `cv-enzo-perdu-nuit.pdf`), puis envoyé dans ton stockage Supabase.
+  Tant que tu n'as pas publié une nouvelle couleur, « Mon CV » ouvre le CV Nuit. Si tu changes ton CV Nuit, republie
+  après avoir changé de couleur pour régénérer la version personnalisée.
+
+Pour tester un thème sans rien publier : ajoute `?theme=nuit` (ou `?theme=kintsugi`, `?theme=rouge`, `?theme=perso`) à l'adresse du site.
+Pour tester une couleur : `?theme=perso&couleur=22cc88` (code couleur hexadécimal, sans le #).
 
 ## CV
 
-Ton CV existe en deux versions, une par thème : `cv-enzo-perdu-kintsugi.pdf` et `cv-enzo-perdu-nuit.pdf`.
+Ton CV existe en trois versions : `cv-enzo-perdu-kintsugi.pdf`, `cv-enzo-perdu-nuit.pdf` et `cv-enzo-perdu-rouge.pdf`
+(la version « couleur au choix » est fabriquée automatiquement à partir du CV Nuit).
 Le bouton « Mon CV », ainsi que tout document de la section Documents dont le nom contient « CV » ou « Curriculum »,
-ouvrent toujours le CV du thème actif. Pour le mettre à jour, remplace simplement ces deux fichiers (mêmes noms).
+ouvrent toujours le CV du thème actif. Pour le mettre à jour, remplace simplement ces fichiers (mêmes noms).
 
 ## Fichiers
 
@@ -47,9 +60,11 @@ Tous les fichiers sont à la racine, à côté de `index.html` (aucun dossier à
 
 ```
 index.html, style.css, script.js         le site
+recolor.js                               recoloration du logo et du CV pour les thèmes « Noir »
 favicon.ico, favicon-32.png, apple-touch-icon.png                icônes d'onglet (thème Kintsugi)
 favicon-nuit.ico, favicon-32-nuit.png, apple-touch-icon-nuit.png icônes d'onglet (thème Nuit)
-cv-enzo-perdu-kintsugi.pdf, cv-enzo-perdu-nuit.pdf               ton CV dans chaque thème
+favicon-rouge.ico, favicon-32-rouge.png, apple-touch-icon-rouge.png icônes d'onglet (thème Noir · rouge)
+cv-enzo-perdu-kintsugi.pdf, cv-enzo-perdu-nuit.pdf, cv-enzo-perdu-rouge.pdf ton CV dans chaque thème
 codecore.webp, st-pixel.webp, gta-heist-calculator.webp          images de tes projets (thème Kintsugi)
 setup.sql                                                        installation Supabase (pas besoin de le mettre en ligne)
 ```

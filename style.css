@@ -913,3 +913,126 @@ html[data-theme="nuit"] main .btn.solid:hover {
 }
 
 
+/* ------------------------------------------------------------------
+   Thèmes « Noir » : rouge, ou couleur au choix (--acc-* posés par le JS)
+   ------------------------------------------------------------------ */
+html[data-theme="rouge"] {
+    --acc-1: #ff5a5a;
+    --acc-2: #e11d2e;
+    --acc-3: #8b0a16;
+    --acc-hi: #ffd6d6;
+    --acc-rgb: 225, 29, 46;
+    --acc-text: #ffffff;
+}
+html[data-accent] {
+    --parchment: #0a0909;
+    --bg-rgb: 10, 9, 9;
+    --cream: #161314;
+    --ink: #f2ece0;
+    --ink-mid: #c9c0b3;
+    --ink-muted: #8a8278;
+    --gold: var(--acc-1);
+    --gold-light: var(--acc-2);
+    --gold-pale: rgba(var(--acc-rgb), 0.16);
+    --gold-rgb: var(--acc-rgb);
+    --surface: rgba(255, 255, 255, 0.03);
+    --edit-focus: rgba(var(--acc-rgb), 0.12);
+    --page-bg: #0a0909;
+    --crack-1: var(--acc-1);
+    --crack-2: var(--acc-2);
+    --crack-3: var(--acc-3);
+    --crack-opacity: 0.8;
+    --crack-glow: 1;
+    --cover-glow: 0.75;
+    --cover-bg-1: #1c1819;
+    --cover-bg-2: #100e0f;
+    --cover-bg-3: #060505;
+    --cover-ink: #f2ece0;
+    --cover-accent: var(--acc-1);
+    --cover-halo: #0a0909;
+    --cover-hair: rgba(var(--acc-rgb), 0.08);
+    --cover-shadow: rgba(0, 0, 0, 0.6);
+    --cover-noise: 0.04;
+    --metal-1: var(--acc-3);
+    --metal-2: var(--acc-1);
+    --metal-3: var(--acc-2);
+    --metal-4: var(--acc-hi);
+    --metal-5: var(--acc-3);
+    --metal-6: var(--acc-1);
+    --metal-glow: var(--acc-2);
+    --metal-shine: var(--acc-hi);
+    --patch-stroke: var(--acc-3);
+    --admin-accent: var(--acc-1);
+    --admin-line: rgba(var(--acc-rgb), 0.45);
+    --admin-solid: linear-gradient(90deg, var(--acc-1), var(--acc-2), var(--acc-3));
+    --admin-solid-hover: linear-gradient(90deg, var(--acc-hi), var(--acc-1), var(--acc-2));
+    --admin-solid-text: var(--acc-text);
+    --flow-grad: linear-gradient(90deg, var(--acc-3), var(--acc-1), var(--acc-hi), var(--acc-2), var(--acc-3));
+    --flow-grad-solid: linear-gradient(90deg, var(--acc-3), var(--acc-2), var(--acc-1), var(--acc-2), var(--acc-3));
+    color-scheme: dark;
+}
+
+
+html[data-accent] .gold-rule {
+    height: 1px;
+    opacity: 1;
+    background: var(--flow-grad);
+    background-size: 200% 100%;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    box-shadow: 0 0 10px rgba(var(--acc-rgb), 0.6), 0 0 22px rgba(var(--acc-rgb), 0.35);
+}
+html[data-accent] .cracks .glow { opacity: 0.45; }
+html[data-accent] .card::after {
+    background: var(--flow-grad);
+    background-size: 200% 100%;
+    box-shadow: 0 0 12px rgba(var(--acc-rgb), 0.8);
+}
+html[data-accent] .timeline::before {
+    background: linear-gradient(180deg, var(--acc-3), var(--acc-1), var(--acc-hi), var(--acc-2), var(--acc-3));
+    opacity: 1;
+    box-shadow: 0 0 10px rgba(var(--acc-rgb), 0.6);
+}
+html[data-accent] .tl-item::before { box-shadow: 0 0 0 3px var(--parchment), 0 0 10px rgba(var(--acc-rgb), 0.8); }
+html[data-accent] .card:hover { box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(var(--acc-rgb), 0.25); }
+html[data-accent] .card-media img { filter: brightness(0.92); }
+html[data-accent] h1 em, html[data-accent] h2 em, html[data-accent] h3 em,
+html[data-accent] h1 i, html[data-accent] h2 i, html[data-accent] h3 i,
+html[data-accent] .brand {
+    background: linear-gradient(100deg, var(--acc-1), var(--acc-hi), var(--acc-2), var(--acc-1));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: 0.08em;
+}
+html[data-accent] .nav-links a::after {
+    background: var(--flow-grad);
+    box-shadow: 0 0 8px rgba(var(--acc-rgb), 0.8);
+}
+html[data-accent] .site-header.scrolled { border-bottom-color: rgba(var(--acc-rgb), 0.35); }
+html[data-accent] .site-footer strong { color: var(--acc-1); }
+html[data-accent] ::selection { background: var(--acc-2); color: var(--acc-text); }
+html[data-accent] main .btn {
+    color: var(--acc-1);
+    border: 1px solid transparent;
+    background: linear-gradient(var(--parchment), var(--parchment)) padding-box, var(--flow-grad) border-box;
+}
+html[data-accent] main .btn:hover, html[data-accent] main .btn.solid {
+    color: var(--acc-text);
+    background: linear-gradient(transparent, transparent) padding-box, var(--flow-grad-solid) border-box;
+}
+html[data-accent] main .btn.solid:hover { box-shadow: 0 6px 24px rgba(var(--acc-rgb), 0.4); }
+html[data-accent] .contact-value { background-image: linear-gradient(90deg, var(--acc-1), var(--acc-2)); }
+
+.accent-pick { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #9a9088; cursor: pointer; }
+.accent-pick input[type="color"] {
+    width: 34px; height: 26px;
+    padding: 0;
+    border: 1px solid var(--admin-line);
+    background: #1a1714;
+    cursor: pointer;
+}
+.accent-pick input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.accent-pick input[type="color"]::-webkit-color-swatch { border: none; }
+.accent-pick input[type="color"]::-moz-color-swatch { border: none; }
+html[data-accent] .cracks path { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }

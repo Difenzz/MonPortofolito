@@ -26,7 +26,12 @@
                 <select id="theme-select">
                     <option value="kintsugi">Kintsugi</option>
                     <option value="nuit">Nuit · orange &amp; violet</option>
+                    <option value="rouge">Noir · lignes rouges</option>
+                    <option value="perso">Noir · couleur au choix</option>
                 </select>
+            </label>
+            <label class="accent-pick" id="accent-pick" hidden>Couleur
+                <input type="color" id="accent-input" value="#00c2ff" title="Choisis la couleur des lignes">
             </label>
             <button class="btn ghost" id="btn-preview">Aperçu visiteur</button>
             <button class="btn" id="btn-discard" hidden>Annuler</button>
@@ -273,6 +278,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" defer></script>
+    <script src="recolor.js" defer></script>
     <script src="script.js" defer></script>
 </body>
 </html>
